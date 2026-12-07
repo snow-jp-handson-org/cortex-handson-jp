@@ -4,7 +4,8 @@
 - 通話: tools/call_scripts.csv（音声の台本）、voice_logs_metadata.json の既存10件の日付更新
   台本を変えたら tools/generate_voice.py → tools/build_voice_metadata.py の順に実行する
 - 期間: 2026-06-01 〜 2026-11-30
-固定シードで再現可能。ユースケース（docs/usecase_and_data_20261216.html）のシグナルを仕込み、最後に assert で確認する。
+固定シードで再現可能。ユースケース（docs/handson_overview_20261216.html）のシグナルを仕込み、最後に assert で確認する。
+LEDデスクライト 調光式のロット（LOT-2606-A / LOT-2609-B / LOT-2611-C）は、品質報告書の出荷停止日・出荷再開日に合わせる（apply_lot_timeline）。
 
 実行: uv run --with pandas python tools/generate_data.py
 """
@@ -27,6 +28,16 @@ END = datetime(2026, 11, 30, 23, 59)
 DEFECT_PRODUCT_ID = "PRD-LGT-0001"
 DEFECT_LOT = "LOT-2609-B"
 DEFECT_START = datetime(2026, 10, 1)
+
+# LEDデスクライト 調光式のロットの時系列（品質報告書 第1報・第2報に合わせる）
+#   LOT-2606-A: 9月より前の入荷分 / LOT-2609-B: 9月入荷分、10/14 に出荷停止 / LOT-2611-C: 対策品、11/25 から出荷
+OLD_LOT = "LOT-2606-A"
+FIXED_LOT = "LOT-2611-C"
+LOT_B_START = datetime(2026, 9, 1)
+SHIP_STOP = datetime(2026, 10, 15)  # 10/14 の出荷を最後に停止
+SHIP_RESUME = datetime(2026, 11, 25)
+LOT_B_RETURNS = 40  # 品質報告書 第2報「返品は累計で約40件」
+LOT_SEED = 20261014  # 通話台本の乱数に影響しないよう、ロットの処理は別の乱数で行う
 
 # ---------------------------------------------------------------------------
 # 商品マスタ（約60件）
@@ -220,6 +231,47 @@ def build_orders(products, customers, base_per_month=470):
     return rows
 
 
+def apply_lot_timeline(orders, calls):
+    """LEDデスクライト 調光式の注文を、品質報告書のロットの時系列に合わせる
+
+    build_calls() のあとに呼ぶ（通話がつながっている注文は 10/14 以前なので動かない）。
+    - 9/1 より前は LOT-2606-A、9/1〜10/14 は LOT-2609-B
+    - 出荷停止中（10/15〜11/24）の注文は 10/1〜10/14 にずらす（11月の値引きは外す）
+    - 11/25 以降は対策品の LOT-2611-C。不具合がないので返品はなし
+    - LOT-2609-B の返品を品質報告書の約40件にそろえる（10月の注文のうち、通話とつながらないものを返品にする）
+    """
+    rng = random.Random(LOT_SEED)
+    linked = {c["order_id"] for c in calls}
+    window = int((SHIP_STOP - DEFECT_START).total_seconds()) - 1
+    for o in orders:
+        if o["product_id"] != DEFECT_PRODUCT_ID:
+            continue
+        dt = datetime.strptime(o["order_datetime"], "%Y-%m-%d %H:%M:%S")
+        if dt < LOT_B_START:
+            o["lot_no"] = OLD_LOT
+        elif dt < SHIP_STOP:
+            o["lot_no"] = DEFECT_LOT
+        elif dt < SHIP_RESUME:
+            new_dt = DEFECT_START + timedelta(seconds=rng.randint(0, window))
+            o["order_datetime"] = new_dt.strftime("%Y-%m-%d %H:%M:%S")
+            o["lot_no"] = DEFECT_LOT
+            o["discount_amount"] = 0
+            o["total_amount"] = round(o["unit_price"] * o["quantity"] * 1.1)
+        else:
+            o["lot_no"] = FIXED_LOT
+            if o["order_status"] == "returned":
+                o["order_status"] = "completed"
+    lot_b = [o for o in orders if o["lot_no"] == DEFECT_LOT]
+    shortage = LOT_B_RETURNS - sum(o["order_status"] == "returned" for o in lot_b)
+    candidates = sorted(o["order_id"] for o in lot_b if o["order_datetime"] >= DEFECT_START.strftime("%Y-%m-%d")
+                        and o["order_status"] == "completed" and o["order_id"] not in linked)
+    flip = set(rng.sample(candidates, max(shortage, 0)))
+    for o in lot_b:
+        if o["order_id"] in flip:
+            o["order_status"] = "returned"
+    orders.sort(key=lambda r: r["order_datetime"])
+
+
 # ---------------------------------------------------------------------------
 # 通話の文字起こし（約100件）
 # ---------------------------------------------------------------------------
@@ -374,6 +426,7 @@ def main():
     customers = build_customers()
     orders = build_orders(products, customers)
     calls, repeaters = build_calls(products, customers, orders)
+    apply_lot_timeline(orders, calls)
     update_voice_metadata(customers)
 
     write_csv(DATA / "products.csv", products)
@@ -406,6 +459,33 @@ def main():
     assert light_after >= light_before * 2, "照明の返品率が2倍以上になっていない"
     assert delivery_by_month.most_common(1)[0][0] == "2026-11", "配送遅延の最多月が11月でない"
     assert all(START <= datetime.strptime(o["order_datetime"], "%Y-%m-%d %H:%M:%S") <= END for o in orders)
+
+    # ---- ロットの時系列（品質報告書との整合） ----
+    desk = [o for o in orders if o["product_id"] == DEFECT_PRODUCT_ID]
+    lot_b = [o for o in desk if o["lot_no"] == DEFECT_LOT]
+    lot_b_units = sum(o["quantity"] for o in lot_b)
+    lot_b_returns = sum(o["order_status"] == "returned" for o in lot_b)
+    order_map = {o["order_id"]: o for o in orders}
+    by_month_orders = Counter(o["order_datetime"][:7] for o in orders)
+    lot_counts = Counter(o["lot_no"] for o in desk)
+    print(f"LEDデスクライトのロット別の注文 {dict(sorted(lot_counts.items()))}")
+    print(f"LOT-2609-B の販売 {len(lot_b)} 件・{lot_b_units} 台・返品 {lot_b_returns} 件（品質報告書: 約150台・約40件）")
+
+    def lot_of(dt):
+        return OLD_LOT if dt < LOT_B_START else DEFECT_LOT if dt < SHIP_STOP else FIXED_LOT
+
+    for o in desk:
+        dt = datetime.strptime(o["order_datetime"], "%Y-%m-%d %H:%M:%S")
+        assert not (SHIP_STOP <= dt < SHIP_RESUME), f"出荷停止中に注文がある: {o['order_id']}"
+        assert o["lot_no"] == lot_of(dt), f"ロットと注文日が合わない: {o['order_id']}"
+    assert all(o["lot_no"] == "" for o in orders if o["product_id"] != DEFECT_PRODUCT_ID)
+    assert not any(o["order_status"] == "returned" for o in desk if o["lot_no"] == FIXED_LOT), "対策品に返品がある"
+    assert 140 <= lot_b_units <= 160, "LOT-2609-B の台数が品質報告書の約150台と合わない"
+    assert lot_b_returns == LOT_B_RETURNS, "LOT-2609-B の返品が品質報告書の約40件と合わない"
+    for c in calls:
+        o = order_map[c["order_id"]]
+        assert o["order_datetime"] <= c["call_datetime"], f"通話より後の注文につながっている: {c['call_id']}"
+    assert by_month_orders.most_common(1)[0][0] == "2026-11", "注文数の最多月が11月でない"
     print("【完了】シグナルの確認に成功しました")
 
 
