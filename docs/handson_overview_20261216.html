@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>12/16 Cortex ハンズオン 全体像（実施内容とデータアーキテクチャ）</title>
+<style>
+  :root {
+    --stage: #eceff1; --stage-b: #90a4ae;
+    --bronze: #f6e6d6; --bronze-b: #b87333;
+    --silver: #eef1f4; --silver-b: #8a99a8;
+    --gold: #fbf1c7; --gold-b: #c9a227;
+    --svc: #e8f5e9; --svc-b: #43a047;
+    --app: #fff3e0; --app-b: #fb8c00;
+    --accent: #29b5e8;
+    --text: #1f2d3d; --sub: #5b6b7b; --line: #cfd8dc;
+  }
+  body { font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; color: var(--text); background: #fff;
+         max-width: 1440px; margin: 0 auto; padding: 32px; line-height: 1.7; font-size: 14px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  h2 { font-size: 19px; margin: 48px 0 12px; padding-bottom: 6px; border-bottom: 3px solid var(--accent); }
+  h3 { font-size: 15px; margin: 24px 0 8px; }
+  .lead { color: var(--sub); font-size: 13px; margin: 0 0 16px; }
+  code { font-family: Menlo, monospace; font-size: 12px; background: #f1f5f9; padding: 1px 4px; border-radius: 4px; }
+  pre { font-family: Menlo, monospace; font-size: 12px; background: #f1f5f9; padding: 10px 14px; border-radius: 6px; overflow-x: auto; line-height: 1.5; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; margin: 8px 0 12px; }
+  th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: #eceff1; white-space: nowrap; }
+  td.mono, td:first-child.mono { font-family: Menlo, monospace; font-size: 12px; white-space: nowrap; }
+  .num { text-align: right; white-space: nowrap; }
+  .toc { background: #f8fafc; border: 1px solid var(--line); border-radius: 8px; padding: 10px 20px; font-size: 13px; }
+  .toc ol { margin: 4px 0; padding-left: 1.4em; }
+  .callout { background: #fff9db; border: 1px solid #e9d58a; border-radius: 8px; padding: 10px 16px; margin: 12px 0; font-size: 13px; }
+  .warn { background: #fdecea; border: 1px solid #f5c2bd; border-radius: 8px; padding: 10px 16px; margin: 12px 0; font-size: 13px; }
+  .tag { display: inline-block; font-size: 11px; padding: 0 8px; border-radius: 999px; background: #e0f2fe; color: #075985; margin-right: 4px; white-space: nowrap; }
+  .tag.chg { background: #fde68a; color: #78350f; }
+  .who { font-size: 12px; color: var(--sub); }
+  .story { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .story div { border: 1px solid var(--line); border-left: 5px solid var(--accent); border-radius: 8px; padding: 10px 14px; font-size: 13px; }
+  .story b { font-size: 14px; }
+  .part { border: 1px solid var(--line); border-radius: 10px; padding: 4px 18px 10px; margin: 16px 0; }
+  .part h3 { margin-top: 14px; }
+  .prompt { background: #e0f2fe; color: #075985; border-radius: 6px; padding: 4px 10px; font-weight: 600; display: inline-block; margin: 2px 0; }
+
+  /* 全体図 */
+  .flow { display: grid; grid-template-columns: 0.95fr 24px 1.15fr 24px 1.2fr 24px 1fr 24px 1fr 24px 0.8fr; align-items: stretch; margin-top: 8px; }
+  .col { border-radius: 10px; padding: 12px 10px; display: flex; flex-direction: column; gap: 8px; }
+  .col h4 { font-size: 13.5px; margin: 0; }
+  .col .who { font-size: 11px; margin: -4px 0 2px; }
+  .stage { background: var(--stage); border: 2px solid var(--stage-b); }
+  .bronze { background: var(--bronze); border: 2px solid var(--bronze-b); }
+  .silver { background: var(--silver); border: 2px solid var(--silver-b); }
+  .gold { background: var(--gold); border: 2px solid var(--gold-b); }
+  .svc { background: var(--svc); border: 2px solid var(--svc-b); }
+  .app { background: var(--app); border: 2px solid var(--app-b); }
+  .box { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; font-size: 11.5px; line-height: 1.5; }
+  .box b { font-family: Menlo, monospace; font-size: 10.5px; overflow-wrap: anywhere; }
+  .box .n { color: var(--sub); font-size: 11px; }
+  .box .fn { display: inline-block; margin-top: 3px; font-family: Menlo, monospace; font-size: 10px; background: #e3f2fd; color: #0d47a1; border-radius: 4px; padding: 1px 5px; }
+  .box .pt { float: right; font-size: 10px; color: #fff; background: #607d8b; border-radius: 8px; padding: 0 6px; margin-left: 4px; }
+  .arrow { display: flex; align-items: center; justify-content: center; color: #78909c; font-size: 22px; }
+  .notes { margin-top: 20px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; font-size: 12.5px; line-height: 1.7; }
+  .notes div { border-left: 4px solid; padding: 4px 12px; }
+  .notes .nb { border-color: var(--bronze-b); } .notes .ns { border-color: var(--silver-b); }
+  .notes .ng { border-color: var(--gold-b); } .notes .nv { border-color: var(--svc-b); }
+  .notes h4 { font-size: 13px; margin: 0 0 4px; }
+  .foot { margin-top: 12px; font-size: 12px; color: var(--sub); }
+</style>
+</head>
+<body>
+
+<h1>12/16 Cortex ハンズオン 全体像（実施内容とデータアーキテクチャ）</h1>
+<p class="lead">講師・関係者向けの正本　｜　2026-12-07 時点（同日、LEDデスクライトのロットを直した注文データに更新）　｜　ブランチ <code>develop_20261216_kshimada</code>（検証後に <code>pri_20261216</code> へマージ）　｜　担当: setup〜Part 2 Shimada / Part 3〜5 Tei、認識合わせ Jia さん<br>
+検討段階の資料 <code>data_architecture_20261216.html</code> と <code>usecase_and_data_20261216.html</code> を、現行のノートブック（Part 1〜5）に合わせて1つにまとめたものです。この2つは準備の完了後に整理（削除）する予定です。<br>
+数値は、リポジトリのデータ（<code>data/</code>、<code>data/checkpoint/</code>）から計算し直した値です。「答えの目安」は各ノートブックの記載で、数値は現行データで検算しています。</p>
+
+<div class="toc">
+  <b>目次</b>
+  <ol>
+    <li><a href="#s1">概要とストーリー</a></li>
+    <li><a href="#s2">伝えたい7つの価値と見せる場面</a></li>
+    <li><a href="#s3">パートごとの実施内容</a></li>
+    <li><a href="#s4">データアーキテクチャ（全体図）</a></li>
+    <li><a href="#s5">詳細リネージ</a></li>
+    <li><a href="#s6">データソースと、データに仕込んだシグナル</a></li>
+    <li><a href="#s7">Part 2 補足パート</a></li>
+    <li><a href="#s8">講師向けの注意点・既知の問題・未確定事項</a></li>
+    <li><a href="#s9">設計資料からの変更点</a></li>
+  </ol>
+</div>
+
+<!-- ===================================================================== -->
+<h2 id="s1">1. 概要とストーリー</h2>
+
+<table>
+  <tbody>
+    <tr><th>ゴール</th><td>参加者が最後に CoWork で Cortex Agent に質問し、数値（返品率・解約リスク）と文書（通話・品質報告・通達）をまたいで、品質問題の原因からお客様への案内までたどり着く</td></tr>
+    <tr><th>前提（設計時）</th><td>全体4時間のうち実作業180分。Snowflake 初心者を含む。AI クレジットは $40 以内。題材は EC の構造化データ・コールセンターの通話音声・PDF の3種（SNS と広告は Part 2 の補足パートだけで使う）</td></tr>
+    <tr><th>データの期間</th><td>2026年6月〜11月（注文は 2026-06-01〜11-30、通話は 2026-06-13〜11-30）</td></tr>
+    <tr><th>環境</th><td>データベース <code>GLACIERSTYLE_DB</code>、スキーマ <code>EC_ANALYTICS_SCHEMA</code>、ウェアハウス <code>GLACIERSTYLE_WH</code>（X-Small）、ロール <code>ACCOUNTADMIN</code>。データは GitHub（<code>snow-jp-handson-org/cortex-handson-jp</code> のブランチ <code>pri_20261216</code>）からコピー</td></tr>
+    <tr><th>AI のモデル</th><td><code>AI_COMPLETE</code> は <code>openai-gpt-5.4-mini</code>（temperature 0、構造化出力）。setup でクロスリージョン推論（<code>ANY_REGION</code>）を有効にする</td></tr>
+  </tbody>
+</table>
+
+<h3>ストーリー</h3>
+<p>GlacierStyle（架空の EC）では、10月から照明カテゴリの返品が増えています。CS 部と品質管理部は、売上の数字とお客様の声（通話）・社内文書（PDF）を1つの場所で突き合わせ、原因と、お客様への案内方法までたどり着きたいと考えています。</p>
+<div class="story">
+  <div><b>気づく</b><br>CoCo に聞くと、返品率の高い商品の先頭に LEDデスクライト 調光式が出る（Part 1）。通話を AI で列にすると、10月から「商品不具合」の通話が急増している（Part 2）</div>
+  <div><b>掘る</b><br>不具合の通話は不良ロット LOT-2609-B に集中（Part 2）。通話と品質報告書を属性で絞って検索し（Part 4）、Agent が原因を答える（Part 5 シーン1・2）</div>
+  <div><b>決める</b><br>お客様向けの案内と社内の対応手順を分けて確認し、解約リスクの高い顧客を洗い出す（Part 5 シーン3・4）。結果を HTML レポートにして CoWork で共有する（Part 5 §5-7）</div>
+</div>
+
+<!-- ===================================================================== -->
+<h2 id="s2">2. 伝えたい7つの価値と見せる場面</h2>
+<table>
+  <thead><tr><th>#</th><th>価値</th><th>内容</th><th>見せる場面</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>非構造化データもテーブルと同じように扱える</td><td>音声や PDF も、テーブルと同じ場所に置いて、同じ SQL で扱える</td><td>Part 1：ステージ上の mp3・PDF を <code>AI_TRANSCRIBE</code>・<code>AI_PARSE_DOCUMENT</code> でテーブルにする</td></tr>
+    <tr><td>2</td><td>大量の非構造化データを、Cortex AI で分析できる形に</td><td>音声や文書から、種別・感情・リスクなどを列として取り出し、通常のデータと同じ感覚で集計できる</td><td>Part 2：<code>AI_COMPLETE</code> の構造化出力で通話から6項目、PDF の表紙から属性を取り出す。<code>AI_REDACT</code> でマスク。注文データとつないでロット別に集計</td></tr>
+    <tr><td>3</td><td>Cortex Search は「属性で絞り込める検索」</td><td>チャンクに属性（種類・部署・公開範囲・日付・カテゴリなど）を付け、条件で絞り込んで検索できる</td><td>Part 4：同じ質問「返品できますか」を条件だけ変えて検索（5通り）。Part 5：Agent が質問からフィルタを自分で組み立て、トレースで確かめる</td></tr>
+    <tr><td>4</td><td>セマンティックビューは画面操作で作れる <span class="tag chg">変更</span></td><td>CoCo との会話だけで、リレーションまで含めて作れる。作った後も、質問しながら育てられる</td><td>Part 3：Semantic Studio で CoCo と作成 → 展開 → プレイグラウンドで質問 → メトリック・同義語を足して再展開</td></tr>
+    <tr><td>5</td><td>Cortex Agent でノーコードに近い AI アシスタントを作り、社内公開</td><td>ツールの使い分けは文章で指示するだけ。Analyst と Search を組み合わせて、数値と文書をまたいで答える</td><td>Part 5：Agent Studio で作成 → CoWork に追加 → シーン1〜4の一続きの会話</td></tr>
+    <tr><td>6</td><td>指示するだけでレポートを作り、その場で考察できる <span class="tag chg">変更</span></td><td>CoCo に頼むだけで HTML レポートを作り、CoWork に公開すると、レポートを開いたまま AI に質問できる</td><td>Part 5 §5-7：CoCo の組み込みスキル <code>html-authoring</code>・<code>snowflake-publish-report</code> でレポートを作り、CoWork で質問する</td></tr>
+    <tr><td>7</td><td>CoCo があれば、ハンズオン後も自分で使いこなせる</td><td>質問、SQL やレポートの作成まで手伝ってくれるので、自社データに当てはめるときも自分で進められる</td><td>Part 1 §1（データについて質問）、Part 3（セマンティックビューを作る。<code>AGENTS.md</code> で動きをそろえる）、Part 5 §5-7（レポート作成）</td></tr>
+  </tbody>
+</table>
+<p class="foot"><span class="tag chg">変更</span> は設計時から見せ方が変わったもの。4 は Autopilot（画面操作）から Semantic Studio ＋ CoCo に、6 は Snowflake Dashboards から HTML レポートに変わった（9章）。</p>
+
+<!-- ===================================================================== -->
+<h2 id="s3">3. パートごとの実施内容</h2>
+
+<table>
+  <thead><tr><th>パート</th><th>ファイル</th><th>担当</th><th>やること</th><th>作るもの</th></tr></thead>
+  <tbody>
+    <tr><td>setup</td><td class="mono">setup_20261216.sql</td><td>Shimada</td><td>環境を作り、データファイルをステージへコピー、CSV をロードして列コメントを付ける</td><td><code>DIM_PRODUCTS</code> / <code>DIM_CUSTOMERS</code> / <code>FACT_ORDERS</code></td></tr>
+    <tr><td>Part 1</td><td class="mono">part1_20261216.ipynb</td><td>Shimada</td><td>CoCo に質問してデータを知る → 通話音声の文字起こし → PDF の解析</td><td><code>RAW_CALL_TRANSCRIPTS</code> / <code>RAW_DOCUMENTS</code></td></tr>
+    <tr><td>Part 2</td><td class="mono">part2_20261216.ipynb</td><td>Shimada</td><td>AI 関数で通話と PDF から列を取り出す → ロット別に集計 → 検索用チャンクを作る（末尾に補足パート）</td><td><code>CALL_ANALYSIS</code> / <code>DOC_ATTRIBUTES</code> / <code>KNOWLEDGE_CHUNKS</code></td></tr>
+    <tr><td>Part 3</td><td class="mono">part3_20261216.ipynb</td><td>Tei</td><td>Part 2 のテーブルにコメント → Semantic Studio で CoCo とセマンティックビューを作り、展開して育てる</td><td><code>CS_QUALITY_SV</code></td></tr>
+    <tr><td>Part 4</td><td class="mono">part4_20261216.ipynb</td><td>Tei</td><td>画面で Cortex Search を作り、属性の条件を変えて検索する</td><td><code>KNOWLEDGE_SEARCH</code></td></tr>
+    <tr><td>Part 5</td><td class="mono">part5_20261216.ipynb</td><td>Tei</td><td>Agent を作って CoWork で一続きの会話 → トレースでフィルタを確認 → HTML レポートを公開して質問</td><td><code>CS_QUALITY_AGENT</code>、HTML レポート</td></tr>
+  </tbody>
+</table>
+
+<div class="part">
+<h3>setup（<code>setup_20261216.sql</code>、全体を1回実行。何度実行してもデータは消えない）</h3>
+<table>
+  <thead><tr><th>Step</th><th>内容</th><th>確認ポイント</th></tr></thead>
+  <tbody>
+    <tr><td>1〜2</td><td>クロスリージョン推論の有効化、ウェアハウス・データベース・スキーマの作成</td><td></td></tr>
+    <tr><td>3</td><td>ステージ <code>DATA_STAGE</code>（データ）・<code>EXTRACTED_IMAGES_STAGE</code>（補足 E の画像）</td><td></td></tr>
+    <tr><td>4〜5</td><td>API 統合 <code>GLACIERSTYLE_HANDSON_GIT</code> と Git リポジトリ <code>GIT_INTEGRATION_FOR_HANDSON</code> を作り、<code>COPY FILES</code> で必要なファイルだけをステージへ</td><td>ファイル数 130（CSV 4・JSON 2・PDF 11・音声 98・画像 15）</td></tr>
+    <tr><td>6</td><td>ファイル形式 <code>HANDSON_CSV</code>・<code>HANDSON_JSON</code>、商品・顧客・注文の CSV をロード（<code>CREATE TABLE IF NOT EXISTS</code> ＋ <code>COPY INTO</code>）</td><td>商品 55・顧客 300・注文 2,913</td></tr>
+    <tr><td>7</td><td>DIM / FACT の3テーブル・31列に、日本語のコメントを手書きで付ける（値の意味・結合キーまで書く）</td><td></td></tr>
+    <tr><td>8</td><td>Snowflake Intelligence オブジェクト <code>SNOWFLAKE_INTELLIGENCE_OBJECT_DEFAULT</code>（Part 5 で Agent を CoWork に追加するため）</td><td></td></tr>
+  </tbody>
+</table>
+<p class="who">所要時間は約1分（setup の記載）。</p>
+</div>
+
+<div class="part">
+<h3>Part 1：データを知り、Bronze 層を作る</h3>
+<table>
+  <thead><tr><th>節</th><th>内容</th><th>使う機能</th><th>答えの目安</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>CoCo に日本語で質問する（データの中身、結合キー、ステージのファイル、分析のアイデア、月別売上、返品率の高い商品）。setup で付けた列コメントを SQL で確認</td><td>Cortex Code（CoCo）</td><td>返品率の高い商品の先頭は LEDデスクライト 調光式（15.7%、293件中46件）。次がトラベルポーチ 3点セット（11.6%、43件中5件）</td></tr>
+    <tr><td>2</td><td>通話音声1件で試したあと、98件（合計約79分）を文字起こしし、メタデータ JSON と結合</td><td><code>AI_TRANSCRIBE</code>、<code>DIRECTORY()</code>、JSON の読み込み</td><td><code>RAW_CALL_TRANSCRIPTS</code> 98件（検証環境で約50秒）</td></tr>
+    <tr><td>3</td><td>品質報告書1本で試したあと、PDF 11本をページ単位でテーブルにする</td><td><code>AI_PARSE_DOCUMENT</code>（LAYOUT・page_split）、<code>FLATTEN</code></td><td><code>RAW_DOCUMENTS</code> 99ページ（FAQ 45・マニュアル 45・ほか各1）</td></tr>
+    <tr><td>4</td><td>5テーブルの件数確認</td><td></td><td>55 / 300 / 2,913 / 98 / 99</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="part">
+<h3>Part 2：AI 関数で Silver・Gold 層を作り、集計する</h3>
+<table>
+  <thead><tr><th>節</th><th>内容</th><th>使う機能</th><th>答えの目安</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>5件で試す。自由回答と、JSON スキーマの <code>enum</code> で選択肢を固定した回答を見比べる。個人情報のマスク</td><td><code>AI_COMPLETE</code>（構造化出力）、<code>AI_REDACT</code></td><td>選択肢を固定すると、そのまま集計できる値になる</td></tr>
+    <tr><td>2-1</td><td>通話98件から6項目（問い合わせ種別・商品名・商品カテゴリ・感情・解約リスク・要約）を1回の呼び出しで取り出し、本文をマスク。続けて、問い合わせ種別ごとに1件ずつ、取り出した列とマスク済みの本文を見る</td><td><code>AI_COMPLETE</code>、<code>AI_REDACT</code></td><td>商品不具合 28 / 配送遅延 22 / 返品・交換 12 / 商品問い合わせ 11 / 注文キャンセル 9 / 会員・ポイント 8 / 支払い 8。マスクは <code>[NAME]</code>・<code>[PHONE_NUMBER]</code>・<code>[EMAIL]</code>。支払い・会員の通話は商品名が空</td></tr>
+    <tr><td>2-2</td><td>PDF の1ページ目（表紙）から、タイトル・文書の種類・部署・公開範囲・発行日・商品カテゴリ・商品ID を取り出す</td><td><code>AI_COMPLETE</code>（配列も受け取る）</td><td>11本。店舗報告 6 / 品質報告 2 / FAQ・マニュアル・通達 各1。社外公開は FAQ だけ。商品ID が入るのは品質報告2本と通達</td></tr>
+    <tr><td>3-1</td><td>月別の通話件数（下の表）</td><td>SQL</td><td>10月から商品不具合、11月に配送遅延が増える</td></tr>
+    <tr><td>3-2</td><td>商品不具合の通話を注文データとつないで、商品とロット別に集計。LEDデスクライト 調光式の月別返品率</td><td>SQL（JOIN）</td><td>注文とつながる不具合通話 26件はすべて LOT-2609-B。返品率は 6〜8月 3.5〜4.3%（LOT-2606-A）→ 9月 1.9% → 10月 52.7%（LOT-2609-B、74件）→ 11月 0%（対策品 LOT-2611-C、14件）</td></tr>
+    <tr><td>4</td><td>通話（1通話＝1チャンク、要約＋マスク済み本文）と PDF（約800文字に分割）を、属性7列付きの1つのテーブルにする</td><td><code>SPLIT_TEXT_RECURSIVE_CHARACTER</code></td><td><code>KNOWLEDGE_CHUNKS</code> 200件</td></tr>
+    <tr><td>5</td><td>3テーブルの件数確認</td><td></td><td>98 / 11 / 200</td></tr>
+  </tbody>
+</table>
+<table style="width:auto">
+  <thead><tr><th>月</th><th>通話</th><th>商品不具合</th><th>配送遅延</th><th>ネガティブ</th></tr></thead>
+  <tbody>
+    <tr><td>2026-06</td><td class="num">8</td><td class="num">0</td><td class="num">1</td><td class="num">1</td></tr>
+    <tr><td>2026-07</td><td class="num">7</td><td class="num">0</td><td class="num">2</td><td class="num">2</td></tr>
+    <tr><td>2026-08</td><td class="num">10</td><td class="num">0</td><td class="num">1</td><td class="num">2</td></tr>
+    <tr><td>2026-09</td><td class="num">7</td><td class="num">0</td><td class="num">2</td><td class="num">2</td></tr>
+    <tr><td>2026-10</td><td class="num">19</td><td class="num">9</td><td class="num">2</td><td class="num">10</td></tr>
+    <tr><td>2026-11</td><td class="num">47</td><td class="num">19</td><td class="num">14</td><td class="num">30</td></tr>
+  </tbody>
+</table>
+<p class="who">補足パート（A〜F）は7章。本編のテーブルからは参照しないので、飛ばしても Part 3 以降でエラーにならない。</p>
+</div>
+
+<div class="part">
+<h3>Part 3：セマンティックビューを作って育てる（Semantic Studio）</h3>
+<table>
+  <thead><tr><th>節</th><th>内容</th><th>答えの目安・確認ポイント</th></tr></thead>
+  <tbody>
+    <tr><td>3-1</td><td>カタログで AI に説明を書かせてみる（保存は任意）→ 確定版のコメントを SQL で <code>CALL_ANALYSIS</code>・<code>DOC_ATTRIBUTES</code>・<code>KNOWLEDGE_CHUNKS</code> に付ける</td><td>AI は「注文とつながらない通話は order_id が NULL」のような、データを作った人だけが知っている事情までは書けない</td></tr>
+    <tr><td>3-2</td><td>別タブで Semantic Studio を開き、ファイル <code>CS_QUALITY_SV</code> を作って「CoCo で作成する」。CoCo の4つの質問（対象テーブル・名前・作成先・検証済みクエリ）に答え、Part 2 の集計 SQL 3本を検証済みクエリとして貼り付ける → Keep all</td><td>質問の内容はリポジトリ直下の <code>AGENTS.md</code> で固定している</td></tr>
+    <tr><td>3-3</td><td>ビジュアル・ダイアグラム・YAML の3つの見え方で確認</td><td>論理テーブル4つ（FACT_ORDERS・DIM_PRODUCTS・DIM_CUSTOMERS・CALL_ANALYSIS）、注文→顧客・商品、通話分析→顧客・商品のリレーション</td></tr>
+    <tr><td>3-4</td><td>展開（Deploy）して、<code>SHOW SEMANTIC VIEWS</code> で確認</td><td><code>CS_QUALITY_SV</code> が1行</td></tr>
+    <tr><td>3-5</td><td>プレイグラウンドで質問 → 検証済みクエリが使われた表示を確認 → 提案は見るだけ → CoCo にメトリック（売上・注文件数・通話件数・返品率）と同義語（解約リスク・会員ランク・商品カテゴリ）を足してもらい再展開 → テーブルをまたぐ質問</td><td>「商品カテゴリ別の返品率」で照明が 6.9%（971件中67件）と最も高い。「LOT-2609-B を買った顧客のうち解約リスクが高い顧客」は3人（silver 2、standard 1）</td></tr>
+    <tr><td>3-6・3-7</td><td>Workspaces の変更履歴（Git）、モニタリング・評価タブの紹介（操作なし）</td><td></td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="part">
+<h3>Part 4：属性で絞り込める検索（Cortex Search）</h3>
+<table>
+  <thead><tr><th>節</th><th>内容</th><th>答えの目安</th></tr></thead>
+  <tbody>
+    <tr><td>4-1</td><td>チャンクの件数と属性を SQL で確認</td><td>通話 98（社内限定）・FAQ 48（社外公開）・マニュアル 45・店舗報告 6・品質報告 2・通達 1</td></tr>
+    <tr><td>4-2・4-3</td><td>別タブの画面で <code>KNOWLEDGE_SEARCH</code> を作る。検索する列 <code>CHUNK_TEXT</code>、属性7列、ターゲットラグ 1 day、埋め込みモデル <code>snowflake-arctic-embed-l-v2.0</code>（既定は英語向けなので選び直す）</td><td><code>SHOW CORTEX SEARCH SERVICES</code> で ACTIVE、200行、属性7列</td></tr>
+    <tr><td>4-4</td><td>プレイグラウンドで「照明がちらつく」</td><td>LED デスクライトの不具合の通話が並ぶ（文字起こしの揺れがあっても見つかる）</td></tr>
+    <tr><td>4-5・4-6</td><td>同じ質問の条件を変えて検索（下の表）。プレイグラウンドの Filter（Basic / JSON）と、同じ内容の <code>SEARCH_PREVIEW</code> の SQL</td><td>下の表</td></tr>
+  </tbody>
+</table>
+<table>
+  <thead><tr><th>回</th><th>質問</th><th>条件（フィルタ）</th><th>返ってくる文書</th></tr></thead>
+  <tbody>
+    <tr><td>①</td><td>返品できますか</td><td>なし</td><td>FAQ の中に、お客様都合の返品の通話が混ざる</td></tr>
+    <tr><td>②</td><td>返品できますか</td><td><code>{"@eq": {"AUDIENCE": "社外公開"}}</code></td><td>FAQ だけ（お客様都合は到着後7日以内、不良品は14日以内・送料当社負担）</td></tr>
+    <tr><td>③</td><td>返品できますか</td><td>カスタマーサポート部 かつ 社内限定 かつ 通話以外（<code>@and</code>・<code>@not</code>）</td><td>マニュアルと特例対応の通達（LOT-2609-B は 2027年3月31日まで受付、交換優先、集荷手配、500円クーポン）</td></tr>
+    <tr><td>④</td><td>明かりがちらつく</td><td>通話 かつ 照明 かつ 2026-10-01 以降 かつ ネガティブ（<code>@gte</code>）</td><td>10月以降の LED デスクライトの不具合の通話</td></tr>
+    <tr><td>⑤</td><td>ちらつきの原因</td><td>品質報告 かつ 商品ID に PRD-LGT-0001 を含む（<code>@contains</code>）</td><td>品質報告の第1報・第2報</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="part">
+<h3>Part 5：Cortex Agent と CoWork</h3>
+<table>
+  <thead><tr><th>節</th><th>内容</th></tr></thead>
+  <tbody>
+    <tr><td>5-1・5-2</td><td>Agent Studio で <code>CS_QUALITY_AGENT</code>（表示名「CS・品質アシスタント」）を作る。ツールは <code>CS_Quality_Analyst</code>（<code>CS_QUALITY_SV</code>）と <code>Knowledge_Search</code>（<code>KNOWLEDGE_SEARCH</code>、ID 列 <code>CHUNK_ID</code>・タイトル列 <code>TITLE</code>、説明に属性と取り得る値を書く）。オーケストレーションモデルは auto、計画の指示（社外公開／社内限定の使い分け、データの期間）と応答の指示を入れる</td></tr>
+    <tr><td>5-3</td><td>プレビューで「照明カテゴリの月別の返品率を教えて」→ <code>CS_Quality_Analyst</code> が使われる</td></tr>
+    <tr><td>5-4</td><td>「+ Snowflake Cowork に追加する」で CoWork に登録し、CoWork で Agent を選ぶ</td></tr>
+    <tr><td>5-5</td><td>CoWork の1つのチャットで、シーン1〜4を続けて質問する（下の表）</td></tr>
+    <tr><td>5-6</td><td>Agent Studio の Observability と <code>SNOWFLAKE.LOCAL.GET_AI_OBSERVABILITY_EVENTS</code> で、Agent が Knowledge_Search に渡した検索の言葉とフィルタを一覧にし、Part 4 で自分で書いたフィルタと見比べる</td></tr>
+    <tr><td>5-7</td><td>CoCo に「<code>html-authoring</code> で品質レポートを作り、<code>snowflake-publish-report</code> で CoWork に公開」と依頼 → CoWork でレポートを開いて質問（要点を3行で／LOT-2609-B の返品率はほかのロットの何倍／通達に沿って今週やるべきこと）。ロット別の返品率は A 3.9%（152件）・B 31.5%（127件）・C 0%（14件）で、B は A の約8倍</td></tr>
+  </tbody>
+</table>
+<table>
+  <thead><tr><th>シーン</th><th>質問</th><th>答えの目安</th></tr></thead>
+  <tbody>
+    <tr><td>1 異変に気づく</td><td><span class="prompt">10月から照明カテゴリの返品率が上がっているのはなぜ？通話記録も調べて</span></td><td>原因は LEDデスクライト 調光式（PRD-LGT-0001）のロット LOT-2609-B。照明の返品率は10月に約20%まで上がり、出荷停止と対策品（LOT-2611-C）で、11月は約3%に戻った。それでも通話では「点灯10分ほどでちらつく」が11月も続く。Knowledge_Search が2回、検索しやすい言葉に言い換えて使われる</td></tr>
+    <tr><td>2 原因を確かめる</td><td><span class="prompt">品質管理部は原因を把握していますか？</span></td><td>第1報に、原因（LED ドライバ基板のコンデンサ）、対象ロット、出荷停止日（10月14日）。社内限定なのでお客様には伝えない（新たに検索しないこともある）</td></tr>
+    <tr><td>3 案内方法を決める</td><td><span class="prompt">お客様向けの案内と、社内の対応手順を分けて教えて</span></td><td>お客様向けは FAQ の不良品対応（到着後14日以内・送料当社負担）。社内向けは、LOT-2609-B なら通達の特例対応</td></tr>
+    <tr><td>4 アクションにつなげる</td><td><span class="prompt">LOT-2609-B を買ったお客様で、解約リスクが高い人は？会員ランク別に教えて</span></td><td>購入者102人のうち3人（silver 2、standard 1）。3人ともデスクライトの不具合で電話している</td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- ===================================================================== -->
+<h2 id="s4">4. データアーキテクチャ（全体図）</h2>
+<p class="lead">メダリオンアーキテクチャ（Bronze → Silver → Gold）。場所はすべて <code>GLACIERSTYLE_DB.EC_ANALYTICS_SCHEMA</code>。補足パートで作る <code>SUP_*</code> などは含めていない。右上の印は、作るパート。</p>
+
+<div class="flow">
+  <div class="col stage">
+    <h4>ステージ</h4>
+    <div class="who">DATA_STAGE（setup で GitHub からコピー）</div>
+    <div class="box"><b>customers / products / orders</b><br><span class="n">CSV</span></div>
+    <div class="box"><b>voice_logs/*.mp3</b><br><span class="n">通話音声 98件（約79分）</span></div>
+    <div class="box"><b>voice_logs_metadata.json</b><br><span class="n">通話のメタデータ（日時・顧客・注文・商品）</span></div>
+    <div class="box"><b>*.pdf</b><br><span class="n">FAQ・マニュアル・品質報告・通達・店舗報告 11本</span></div>
+  </div>
+  <div class="arrow">&#x2192;</div>
+
+  <div class="col bronze">
+    <h4>Bronze 層</h4>
+    <div class="who">取り込んだままの生データ</div>
+    <div class="box"><span class="pt">Part 1</span><b>RAW_CALL_TRANSCRIPTS</b><br><span class="n">98件。文字起こし＋メタデータ</span><br><span class="fn">AI_TRANSCRIBE</span></div>
+    <div class="box"><span class="pt">Part 1</span><b>RAW_DOCUMENTS</b><br><span class="n">99ページ</span><br><span class="fn">AI_PARSE_DOCUMENT</span></div>
+  </div>
+  <div class="arrow">&#x2192;</div>
+
+  <div class="col silver">
+    <h4>Silver 層</h4>
+    <div class="who">整えて分析に使える形</div>
+    <div class="box"><span class="pt">setup</span><b>DIM_CUSTOMERS / DIM_PRODUCTS</b><br><span class="n">300件 / 55件。列コメント付き</span><br><span class="fn">COPY INTO</span></div>
+    <div class="box"><span class="pt">setup</span><b>FACT_ORDERS</b><br><span class="n">2,913件。lot_no 付き。列コメント付き</span><br><span class="fn">COPY INTO</span></div>
+    <div class="box"><span class="pt">Part 2</span><b>CALL_ANALYSIS</b><br><span class="n">98件。種別・カテゴリ・感情・解約リスク・要約・マスク済み本文</span><br><span class="fn">AI_COMPLETE</span> <span class="fn">AI_REDACT</span></div>
+    <div class="box"><span class="pt">Part 2</span><b>DOC_ATTRIBUTES</b><br><span class="n">11件。種類・部署・公開範囲・発行日・対象商品</span><br><span class="fn">AI_COMPLETE</span></div>
+  </div>
+  <div class="arrow">&#x2192;</div>
+
+  <div class="col gold">
+    <h4>Gold 層</h4>
+    <div class="who">検索・AI にそのまま使う形</div>
+    <div class="box"><span class="pt">Part 2</span><b>KNOWLEDGE_CHUNKS</b><br><span class="n">200件。通話＋PDF の分割。属性7列付き</span><br><span class="fn">SPLIT_TEXT_RECURSIVE_CHARACTER</span></div>
+    <div class="box"><span class="n">Part 3 で CALL_ANALYSIS・DOC_ATTRIBUTES・KNOWLEDGE_CHUNKS にもコメントを付ける</span></div>
+  </div>
+  <div class="arrow">&#x2192;</div>
+
+  <div class="col svc">
+    <h4>AI のサービス</h4>
+    <div class="who">Part 3〜5（Tei）</div>
+    <div class="box"><span class="pt">Part 3</span><b>CS_QUALITY_SV</b><br><span class="n">セマンティックビュー。FACT_ORDERS・DIM_*・CALL_ANALYSIS</span><br><span class="fn">Semantic Studio</span></div>
+    <div class="box"><span class="pt">Part 4</span><b>KNOWLEDGE_SEARCH</b><br><span class="n">KNOWLEDGE_CHUNKS を属性で絞り込んで検索</span><br><span class="fn">Cortex Search</span></div>
+    <div class="box"><span class="pt">Part 5</span><b>CS_QUALITY_AGENT</b><br><span class="n">上の2つをツールにする</span><br><span class="fn">Cortex Agent</span></div>
+  </div>
+  <div class="arrow">&#x2192;</div>
+
+  <div class="col app">
+    <h4>使う画面</h4>
+    <div class="who">Part 5</div>
+    <div class="box"><b>CoWork</b><br><span class="n">Agent と一続きの会話</span></div>
+    <div class="box"><b>HTML レポート</b><br><span class="n">CoCo が SV から作り、CoWork に公開</span></div>
+  </div>
+</div>
+
+<div class="notes">
+  <div class="nb"><h4>Bronze（Part 1）</h4>音声と PDF は、AI 関数でテキストにしてからテーブルにする。通話の日時・顧客・注文・商品は、音声ではなくメタデータ JSON から取る（注文番号は音声から正確に聞き取れないため）。</div>
+  <div class="ns"><h4>Silver（setup・Part 2）</h4>CSV は最初から整っているので、<code>DIM_</code>・<code>FACT_</code> は setup で直接ロードし、列コメントを付ける。通話と PDF は Part 2 で <code>AI_COMPLETE</code> の構造化出力で列を取り出し、注文データと組み合わせて集計できる形にする。</div>
+  <div class="ng"><h4>Gold（Part 2）</h4>通話と PDF の本文を、属性（種類・部署・公開範囲・日付・商品カテゴリ・商品ID・感情）付きのチャンクにする。Part 4 の Cortex Search がこれを使う。</div>
+  <div class="nv"><h4>サービス（Part 3〜5）</h4>数値の質問はセマンティックビュー（Analyst）、文章の質問は Cortex Search が受け持ち、Agent が質問に合わせて使い分ける。セマンティックビューは CoCo のレポート作成にも使う。</div>
+</div>
+<p class="foot">Part 2「3. 集計」（ロット別の返品率）は CALL_ANALYSIS と FACT_ORDERS を組み合わせるクエリで、テーブルは作らない。このクエリ3本は、Part 3 でセマンティックビューの検証済みクエリになる。</p>
+
+<!-- ===================================================================== -->
+<h2 id="s5">5. 詳細リネージ</h2>
+<p class="lead">テーブル単位の流れ（実線＝setup〜Part 2 で作る処理、点線＝Part 3〜5 で使う先）と、各テーブルの主な列。列の右の印は、その列の出どころ。</p>
+
+<div style="overflow-x:auto">
+<svg viewBox="0 0 1660 600" style="width:100%; min-width:1300px; height:auto; font-family:'Hiragino Sans','Noto Sans JP',sans-serif">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#607d8b"/></marker>
+    <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#43a047"/></marker>
+    <style>
+      .t { font-size: 12px; font-weight: 700; font-family: Menlo, monospace; fill: #1f2d3d; }
+      .c { font-size: 10.5px; font-family: Menlo, monospace; fill: #37474f; }
+      .m { font-size: 10px; fill: #5b6b7b; }
+      .lbl { font-size: 10px; fill: #0d47a1; font-family: Menlo, monospace; }
+      .lbl2 { font-size: 10px; fill: #2e7d32; }
+      .hdr { font-size: 13px; font-weight: 700; fill: #1f2d3d; }
+      .e { fill: none; stroke: #607d8b; stroke-width: 1.6; }
+      .e2 { fill: none; stroke: #43a047; stroke-width: 1.4; stroke-dasharray: 5 4; }
+    </style>
+  </defs>
+
+  <!-- 列見出し -->
+  <text class="hdr" x="10" y="14">ステージ</text>
+  <text class="hdr" x="270" y="14">Bronze（Part 1）</text>
+  <text class="hdr" x="570" y="14">Silver（setup・Part 2）</text>
+  <text class="hdr" x="920" y="14">Gold（Part 2）</text>
+  <text class="hdr" x="1250" y="14">サービス（Part 3〜5）</text>
+  <text class="hdr" x="1480" y="14">使う画面（Part 5）</text>
+
+  <!-- ステージ -->
+  <g><rect x="10" y="30" width="200" height="40" rx="6" fill="#eceff1" stroke="#90a4ae"/><text class="t" x="20" y="55">customers.csv</text></g>
+  <g><rect x="10" y="92" width="200" height="40" rx="6" fill="#eceff1" stroke="#90a4ae"/><text class="t" x="20" y="117">products.csv</text></g>
+  <g><rect x="10" y="154" width="200" height="40" rx="6" fill="#eceff1" stroke="#90a4ae"/><text class="t" x="20" y="179">orders.csv</text></g>
+  <g><rect x="10" y="230" width="200" height="40" rx="6" fill="#eceff1" stroke="#90a4ae"/><text class="t" x="20" y="248">voice_logs/*.mp3</text><text class="m" x="20" y="263">通話音声98件</text></g>
+  <g><rect x="10" y="300" width="200" height="40" rx="6" fill="#eceff1" stroke="#90a4ae"/><text class="t" x="20" y="318">voice_logs_metadata.json</text><text class="m" x="20" y="333">通話のメタデータ98件</text></g>
+  <g><rect x="10" y="470" width="200" height="40" rx="6" fill="#eceff1" stroke="#90a4ae"/><text class="t" x="20" y="488">*.pdf</text><text class="m" x="20" y="503">11本（DIRECTORY で一覧）</text></g>
+
+  <!-- Bronze -->
+  <g><rect x="270" y="220" width="230" height="130" rx="6" fill="#f6e6d6" stroke="#b87333"/>
+    <text class="t" x="280" y="238">RAW_CALL_TRANSCRIPTS</text>
+    <text class="m" x="440" y="238">98件</text>
+    <text class="c" x="280" y="256">call_id, call_datetime</text>
+    <text class="c" x="280" y="270">customer_id, order_id</text>
+    <text class="c" x="280" y="284">product_id, agent_id</text>
+    <text class="c" x="280" y="298">call_duration_sec  ← JSON</text>
+    <text class="c" x="280" y="316">transcript_text    ← AI_TRANSCRIBE</text>
+    <text class="m" x="280" y="337">audio_file でメタデータと結合</text></g>
+  <g><rect x="270" y="450" width="230" height="66" rx="6" fill="#f6e6d6" stroke="#b87333"/>
+    <text class="t" x="280" y="468">RAW_DOCUMENTS</text>
+    <text class="c" x="280" y="485">file_name, page_no</text>
+    <text class="c" x="280" y="499">page_text</text>
+    <text class="m" x="425" y="468">99ページ</text></g>
+
+  <!-- Silver -->
+  <g><rect x="570" y="26" width="270" height="48" rx="6" fill="#eef1f4" stroke="#8a99a8"/>
+    <text class="t" x="580" y="44">DIM_CUSTOMERS</text><text class="m" x="790" y="44">300件</text>
+    <text class="c" x="580" y="62">customer_id, membership_tier …</text></g>
+  <g><rect x="570" y="88" width="270" height="48" rx="6" fill="#eef1f4" stroke="#8a99a8"/>
+    <text class="t" x="580" y="106">DIM_PRODUCTS</text><text class="m" x="795" y="106">55件</text>
+    <text class="c" x="580" y="124">product_id, category_l1〜l3 …</text></g>
+  <g><rect x="570" y="150" width="270" height="48" rx="6" fill="#eef1f4" stroke="#8a99a8"/>
+    <text class="t" x="580" y="168">FACT_ORDERS</text><text class="m" x="785" y="168">2,913件</text>
+    <text class="c" x="580" y="186">order_status, lot_no, customer_id, product_id</text></g>
+  <g><rect x="570" y="230" width="270" height="170" rx="6" fill="#eef1f4" stroke="#8a99a8"/>
+    <text class="t" x="580" y="248">CALL_ANALYSIS</text><text class="m" x="795" y="248">98件</text>
+    <text class="c" x="580" y="266">call_id, call_datetime     ← Bronze</text>
+    <text class="c" x="580" y="280">customer_id, order_id      ← Bronze</text>
+    <text class="c" x="580" y="294">product_id                 ← Bronze</text>
+    <text class="c" x="580" y="310">inquiry_type, product_name ← AI_COMPLETE</text>
+    <text class="c" x="580" y="324">product_category           ← AI_COMPLETE</text>
+    <text class="c" x="580" y="338">sentiment, churn_risk      ← AI_COMPLETE</text>
+    <text class="c" x="580" y="352">summary                    ← AI_COMPLETE</text>
+    <text class="c" x="580" y="368">transcript_masked          ← AI_REDACT</text>
+    <text class="m" x="580" y="388">既存の音声サンプル10件は order_id 等が NULL</text></g>
+  <g><rect x="570" y="420" width="270" height="124" rx="6" fill="#eef1f4" stroke="#8a99a8"/>
+    <text class="t" x="580" y="438">DOC_ATTRIBUTES</text><text class="m" x="795" y="438">11件</text>
+    <text class="c" x="580" y="456">file_name             ← Bronze</text>
+    <text class="c" x="580" y="470">title, doc_type       ← AI_COMPLETE</text>
+    <text class="c" x="580" y="484">department, audience  ← AI_COMPLETE</text>
+    <text class="c" x="580" y="498">doc_date              ← AI_COMPLETE</text>
+    <text class="c" x="580" y="512">product_category      ← AI_COMPLETE</text>
+    <text class="c" x="580" y="526">product_ids (ARRAY)   ← AI_COMPLETE</text></g>
+
+  <!-- Gold -->
+  <g><rect x="920" y="250" width="270" height="200" rx="6" fill="#fbf1c7" stroke="#c9a227"/>
+    <text class="t" x="930" y="268">KNOWLEDGE_CHUNKS</text><text class="m" x="1140" y="268">200件</text>
+    <text class="m" x="930" y="285">通話（1通話＝1チャンク）＋ PDF の分割</text>
+    <text class="c" x="930" y="303">chunk_id</text>
+    <text class="c" x="930" y="317">chunk_text   ← 検索対象</text>
+    <text class="c" x="930" y="331">title        ← 表示用</text>
+    <text class="c" x="930" y="349">doc_type, department</text>
+    <text class="c" x="930" y="363">audience, doc_date</text>
+    <text class="c" x="930" y="377">product_category</text>
+    <text class="c" x="930" y="391">product_ids, sentiment</text>
+    <text class="m" x="930" y="409">↑ 属性7列（Search のフィルタに使う）</text>
+    <text class="m" x="930" y="434">UNION ALL で通話と PDF を同じ列に</text></g>
+
+  <!-- サービス（Part 3〜5） -->
+  <g><rect x="1250" y="100" width="190" height="48" rx="6" fill="#e8f5e9" stroke="#43a047" stroke-dasharray="5 4"/>
+    <text class="t" x="1260" y="120">CS_QUALITY_SV</text><text class="m" x="1260" y="137">セマンティックビュー（Part 3）</text></g>
+  <g><rect x="1250" y="210" width="190" height="48" rx="6" fill="#e8f5e9" stroke="#43a047" stroke-dasharray="5 4"/>
+    <text class="t" x="1260" y="230">CS_QUALITY_AGENT</text><text class="m" x="1260" y="247">Analyst＋Search（Part 5）</text></g>
+  <g><rect x="1250" y="330" width="190" height="48" rx="6" fill="#e8f5e9" stroke="#43a047" stroke-dasharray="5 4"/>
+    <text class="t" x="1260" y="350">KNOWLEDGE_SEARCH</text><text class="m" x="1260" y="367">Cortex Search（Part 4）</text></g>
+
+  <!-- 使う画面（Part 5） -->
+  <g><rect x="1480" y="100" width="170" height="48" rx="6" fill="#fff3e0" stroke="#fb8c00" stroke-dasharray="5 4"/>
+    <text class="t" x="1490" y="120">HTML レポート</text><text class="m" x="1490" y="137">CoCo が作成（§5-7）</text></g>
+  <g><rect x="1480" y="210" width="170" height="48" rx="6" fill="#fff3e0" stroke="#fb8c00" stroke-dasharray="5 4"/>
+    <text class="t" x="1490" y="230">CoWork</text><text class="m" x="1490" y="247">シーン1〜4・レポートに質問</text></g>
+
+  <!-- setup: ロード -->
+  <path class="e" d="M210,50 C390,50 390,50 568,50" marker-end="url(#ar)"/>
+  <path class="e" d="M210,112 C390,112 390,112 568,112" marker-end="url(#ar)"/>
+  <path class="e" d="M210,174 C390,174 390,174 568,174" marker-end="url(#ar)"/>
+  <text class="lbl" x="320" y="44">COPY INTO（setup）</text>
+  <!-- Part 1: 音声と PDF -->
+  <path class="e" d="M210,250 L268,250" marker-end="url(#ar)"/>
+  <text class="lbl" x="200" y="222">AI_TRANSCRIBE</text>
+  <path class="e" d="M210,320 L268,320" marker-end="url(#ar)"/>
+  <text class="lbl" x="214" y="356">JOIN</text>
+  <path class="e" d="M210,490 L268,485" marker-end="url(#ar)"/>
+  <text class="lbl" x="196" y="460">AI_PARSE_DOCUMENT</text>
+
+  <!-- Part 2: Bronze → Silver -->
+  <path class="e" d="M500,285 C535,285 535,300 568,300" marker-end="url(#ar)"/>
+  <text class="lbl" x="503" y="278">AI_COMPLETE</text>
+  <path class="e" d="M500,470 C535,470 535,470 568,470" marker-end="url(#ar)"/>
+  <text class="lbl" x="503" y="462">page_no=1</text>
+
+  <!-- Part 2: → Gold -->
+  <path class="e" d="M840,315 C880,315 880,320 918,320" marker-end="url(#ar)"/>
+  <text class="lbl" x="845" y="307">要約＋本文</text>
+  <path class="e" d="M840,480 C880,480 880,420 918,420" marker-end="url(#ar)"/>
+  <text class="lbl" x="845" y="470">属性</text>
+  <path class="e" d="M500,505 C620,585 860,585 918,440" marker-end="url(#ar)"/>
+  <text class="lbl" x="610" y="576">page_text を SPLIT_TEXT_RECURSIVE_CHARACTER（800字・重なり100字）、file_name で DOC_ATTRIBUTES と JOIN</text>
+
+  <!-- Part 3〜5 -->
+  <path class="e2" d="M1190,355 L1248,355" marker-end="url(#ar2)"/>
+  <path class="e2" d="M840,50 C1040,50 1100,118 1248,118" marker-end="url(#ar2)"/>
+  <path class="e2" d="M840,112 C1040,112 1100,124 1248,124" marker-end="url(#ar2)"/>
+  <path class="e2" d="M840,174 C1040,174 1100,130 1248,130" marker-end="url(#ar2)"/>
+  <path class="e2" d="M840,260 C1040,260 1100,136 1248,136" marker-end="url(#ar2)"/>
+  <path class="e2" d="M1345,148 L1345,208" marker-end="url(#ar2)"/>
+  <path class="e2" d="M1345,328 L1345,260" marker-end="url(#ar2)"/>
+  <path class="e2" d="M1440,234 L1478,234" marker-end="url(#ar2)"/>
+  <path class="e2" d="M1440,124 L1478,124" marker-end="url(#ar2)"/>
+  <path class="e2" d="M1565,148 L1565,208" marker-end="url(#ar2)"/>
+  <text class="lbl2" x="1572" y="184">公開</text>
+</svg>
+</div>
+
+<h3>列単位のリネージ（AI 関数で作る列）</h3>
+<table>
+  <thead><tr><th>作るテーブル.列</th><th>元の列</th><th>処理</th><th>後処理・備考</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">RAW_CALL_TRANSCRIPTS.transcript_text</td><td>voice_logs/*.mp3</td><td><code>AI_TRANSCRIBE</code> の <code>text</code></td><td>話者の区別なし。ほかの列は <code>voice_logs_metadata.json</code> から取り、<code>audio_file</code> で結合</td></tr>
+    <tr><td class="mono">RAW_DOCUMENTS.page_text</td><td>*.pdf</td><td><code>AI_PARSE_DOCUMENT</code>（LAYOUT・page_split）</td><td><code>pages</code> を FLATTEN して1ページ1行</td></tr>
+    <tr><td class="mono">CALL_ANALYSIS.inquiry_type / sentiment / churn_risk</td><td rowspan="3">RAW_CALL_TRANSCRIPTS.transcript_text</td><td rowspan="3"><code>AI_COMPLETE</code> の構造化出力（1回で6項目）</td><td>JSON スキーマの <code>enum</code> で選択肢を固定</td></tr>
+    <tr><td class="mono">CALL_ANALYSIS.product_name / summary</td><td>自由記述。要約は <code>LEFT(…, 60)</code> で60文字にそろえる。商品名の空文字は NULL</td></tr>
+    <tr><td class="mono">CALL_ANALYSIS.product_category</td><td>選択肢（照明・家具など10種＋「なし」）。「なし」は NULL にする</td></tr>
+    <tr><td class="mono">CALL_ANALYSIS.transcript_masked</td><td>同上</td><td><code>AI_REDACT</code></td><td>VARIANT で返るので <code>::VARCHAR</code></td></tr>
+    <tr><td class="mono">DOC_ATTRIBUTES.title / doc_type / department / audience</td><td rowspan="3">RAW_DOCUMENTS.page_text（page_no = 1、表紙）</td><td rowspan="3"><code>AI_COMPLETE</code> の構造化出力（1回で7項目）</td><td>doc_type・department・audience は <code>enum</code> で固定。公開範囲のルールは指示文にも書く</td></tr>
+    <tr><td class="mono">DOC_ATTRIBUTES.doc_date</td><td><code>TRY_TO_DATE</code> で日付に変換</td></tr>
+    <tr><td class="mono">DOC_ATTRIBUTES.product_ids / product_category</td><td>商品ID は文字列の配列で受け取る。商品ID が取れない文書はカテゴリも NULL（店舗報告の売上表のカテゴリ名を拾わないため）</td></tr>
+  </tbody>
+</table>
+
+<h3>KNOWLEDGE_CHUNKS の列の出どころと、Search での使い方</h3>
+<table>
+  <thead><tr><th>列</th><th>通話のチャンク（CALL_ANALYSIS から）</th><th>PDF のチャンク（RAW_DOCUMENTS ＋ DOC_ATTRIBUTES から）</th><th>Search での役割と値</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">chunk_id</td><td>call_id</td><td>file_name ＋ '-p' ＋ page_no ＋ '-' ＋ 連番</td><td>Agent の ID 列</td></tr>
+    <tr><td class="mono">chunk_text</td><td>'【要約】' ＋ summary ＋ 改行 ＋ transcript_masked</td><td>page_text を分割したもの</td><td>検索する列</td></tr>
+    <tr><td class="mono">title</td><td>inquiry_type ＋ ' / ' ＋ product_name</td><td>DOC_ATTRIBUTES.title</td><td>Agent のタイトル列（表示用）</td></tr>
+    <tr><td class="mono">doc_type</td><td>固定値 '通話'</td><td>DOC_ATTRIBUTES.doc_type</td><td>属性：通話 / FAQ / マニュアル / 品質報告 / 通達 / 店舗報告</td></tr>
+    <tr><td class="mono">department</td><td>固定値 'カスタマーサポート部'</td><td>DOC_ATTRIBUTES.department</td><td>属性：カスタマーサポート部 / 品質管理部 / 店舗運営部</td></tr>
+    <tr><td class="mono">audience</td><td>固定値 '社内限定'</td><td>DOC_ATTRIBUTES.audience</td><td>属性：社外公開（FAQ のみ）/ 社内限定</td></tr>
+    <tr><td class="mono">doc_date</td><td>call_datetime の日付</td><td>DOC_ATTRIBUTES.doc_date</td><td>属性（DATE）。<code>@gte</code>・<code>@lte</code> で範囲</td></tr>
+    <tr><td class="mono">product_category</td><td>CALL_ANALYSIS.product_category</td><td>DOC_ATTRIBUTES.product_category</td><td>属性：照明 / 家具 など（DIM_PRODUCTS.category_l2 と同じ値の集合）</td></tr>
+    <tr><td class="mono">product_ids</td><td>[product_id]（なければ空の配列）</td><td>DOC_ATTRIBUTES.product_ids</td><td>属性（ARRAY）。<code>@contains</code> で絞る</td></tr>
+    <tr><td class="mono">sentiment</td><td>CALL_ANALYSIS.sentiment</td><td>NULL</td><td>属性：ネガティブ / 中立 / ポジティブ（通話のみ）</td></tr>
+  </tbody>
+</table>
+
+<h3>テーブル同士のつながり（結合キー）</h3>
+<table>
+  <thead><tr><th>テーブル</th><th>キー</th><th>相手</th><th>使う場面</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">FACT_ORDERS</td><td>customer_id / product_id</td><td>DIM_CUSTOMERS / DIM_PRODUCTS</td><td>会員ランク別・商品カテゴリ別の集計。セマンティックビューのリレーション（注文→顧客・商品）</td></tr>
+    <tr><td class="mono">CALL_ANALYSIS</td><td>order_id</td><td>FACT_ORDERS（lot_no）→ DIM_PRODUCTS</td><td>Part 2 §3-2 の不具合通話×ロット。Part 3 の検証済みクエリ2</td></tr>
+    <tr><td class="mono">CALL_ANALYSIS</td><td>customer_id / product_id</td><td>DIM_CUSTOMERS / DIM_PRODUCTS</td><td>セマンティックビューのリレーション（通話分析→顧客・商品）。Part 3 §3-5・Part 5 シーン4 の解約リスク×会員ランク</td></tr>
+    <tr><td class="mono">DOC_ATTRIBUTES</td><td>file_name</td><td>RAW_DOCUMENTS</td><td>KNOWLEDGE_CHUNKS の PDF 部分</td></tr>
+  </tbody>
+</table>
+<p class="foot">既存の音声サンプル10件（call_id が <code>-V001</code> のように V 付きの番号で終わる）は order_id・product_id がないため、注文とは結合されない。そのため「商品不具合」28件のうち、ロット別の集計に入るのは26件。</p>
+
+<!-- ===================================================================== -->
+<h2 id="s6">6. データソースと、データに仕込んだシグナル</h2>
+<h3>配布するデータ（GitHub の <code>data/</code> → setup でステージへ）</h3>
+<table>
+  <thead><tr><th>種別</th><th>ファイル</th><th>件数</th><th>主な内容</th></tr></thead>
+  <tbody>
+    <tr><td>構造化</td><td class="mono">customers.csv</td><td class="num">300</td><td>顧客ID・氏名・連絡先・居住地・会員ランク（standard 143 / silver 77 / gold 55 / platinum 25）</td></tr>
+    <tr><td>構造化</td><td class="mono">products.csv</td><td class="num">55</td><td>商品ID・商品名・カテゴリ3階層（中カテゴリは照明・家具など10種）・価格。ブランドはすべて GlacierStyle Original</td></tr>
+    <tr><td>構造化</td><td class="mono">orders.csv</td><td class="num">2,913</td><td>2026/6〜11 の注文。返品は <code>order_status = 'returned'</code>（127件）。<code>lot_no</code> は LEDデスクライト 調光式の293件だけに値がある（LOT-2606-A 152 / LOT-2609-B 127 / LOT-2611-C 14）</td></tr>
+    <tr><td>音声</td><td class="mono">voice_logs/*.mp3</td><td class="num">98</td><td>合計約79分。88件は台本から macOS の say で生成、10件は既存の音声（日付を2026年11月に更新）</td></tr>
+    <tr><td>音声</td><td class="mono">voice_logs/voice_logs_metadata.json</td><td class="num">98</td><td>通話ID・音声ファイル名・日時・通話秒数・担当者・顧客・注文・商品</td></tr>
+    <tr><td>PDF</td><td class="mono">faq_document.pdf</td><td>45ページ</td><td>社外公開。返品・配送の案内（不良品は到着後14日以内・送料当社負担）</td></tr>
+    <tr><td>PDF</td><td class="mono">operation_manual_w_images.pdf</td><td>45ページ</td><td>社内限定。CS 部の手順（画像1枚を含む。補足 E で使う）</td></tr>
+    <tr><td>PDF</td><td class="mono">documents/quality_report_202610.pdf, _202611.pdf</td><td>各1ページ</td><td>品質管理部。第1報（10/15）・第2報（11/20）。原因・対象ロット・暫定対応</td></tr>
+    <tr><td>PDF</td><td class="mono">documents/cs_notice_202610.pdf</td><td>1ページ</td><td>CS 部の通達 CS-2026-1016。LOT-2609-B の特例対応（FAQ との差を作る文書）</td></tr>
+    <tr><td>PDF</td><td class="mono">documents/store_report_202606〜202611.pdf</td><td>6本・各1ページ</td><td>店舗運営部。店舗別・カテゴリ別の売上表と所感（補足 D で使う）</td></tr>
+    <tr><td>補足</td><td class="mono">sns_logs.json</td><td class="num">265</td><td>SNS 投稿（2026/10/15〜11/30）。LEDデスクライトの「ちらつき」の声を含む</td></tr>
+    <tr><td>補足</td><td class="mono">ad_creatives.csv、ad_images/*.png</td><td class="num">15</td><td>広告のコピー・成果指標と画像</td></tr>
+  </tbody>
+</table>
+<p class="foot">生成スクリプト: <code>tools/generate_data.py</code>（CSV。固定シード、シグナルを assert で確認。LEDデスクライトのロットは <code>apply_lot_timeline</code> で品質報告書の日付に合わせる）→ <code>tools/generate_voice.py</code>（音声）→ <code>tools/build_voice_metadata.py</code>（メタデータ）。PDF は <code>tools/generate_pdfs.py</code>。正解ラベル（参加者には使わない）: <code>tools/expected_call_labels.csv</code>、<code>tools/expected_document_attributes.csv</code>。削除したデータ（web_logs.json、payments.csv）の記録は <code>docs/data_changes_20261216.md</code>。</p>
+
+<h3>データに仕込んだシグナル</h3>
+<table>
+  <thead><tr><th>シグナル</th><th>どのデータに入れたか</th><th>現行データでの値</th></tr></thead>
+  <tbody>
+    <tr><td>LEDデスクライト 調光式（PRD-LGT-0001）の返品が10月に急増し、対策品で戻る</td><td>FACT_ORDERS（order_status、lot_no）、通話（「ちらつく」）</td><td>ロット別: LOT-2606-A 3.9%（152件、〜8/31）→ LOT-2609-B 31.5%（127件・153台・返品40件、9/1〜10/14）→ LOT-2611-C 0%（14件、11/25〜）。商品の月別: 10月 52.7%（74件中39件）。照明カテゴリの月別: 6〜9月 2.3〜3.4% → 10月 20.5% → 11月 3.1%。全期間では照明 6.9%（971件中67件）</td></tr>
+    <tr><td>原因は不良ロット LOT-2609-B</td><td>品質報告 第1報・第2報、通話</td><td>不具合の通話は 9月まで0件 → 10月9件 → 11月19件（計28件）。注文とつながる26件はすべて LOT-2609-B（注文はすべて 10/14 以前）。出荷停止のあとも通話は増え続ける。第1報: LED ドライバ基板のコンデンサの容量抜け、旧ロット LOT-2606-A では発生なし、10/14 出荷停止。第2報: 対策品ロット LOT-2611-C を 11/25 から出荷、B の販売は約150台・返品は約40件（注文データと一致）</td></tr>
+    <tr><td>11月のセール期に配送遅延が増える</td><td>通話（問い合わせ種別）、注文数</td><td>配送遅延の通話は 6〜10月が月1〜2件 → 11月14件。注文数は 6〜9月が月423〜470件、10月508件 → 11月643件（売上も最大の853万円）</td></tr>
+    <tr><td>お客様向けと社内で返品の扱いが違う</td><td>FAQ（社外公開）と特例対応の通達（社内限定）</td><td>FAQ: 不良品は到着後14日以内・送料当社負担。通達: LOT-2609-B は 2027/3/31 まで受付・交換優先・集荷手配・500円クーポン。お客様への開示は不可。Part 4 の②と③で答えが変わる</td></tr>
+    <tr><td>他社への乗り換えを口にする顧客がいる</td><td>通話（「他のお店で買おうかと」）</td><td>3名。AI が3件とも解約リスク「高」と判定（解約リスク「高」は全体でこの3件だけ）。3名とも LOT-2609-B の購入者（購入者は102人）で、会員ランクは silver 2・standard 1。うち1名は不具合で2回電話している</td></tr>
+  </tbody>
+</table>
+
+<h3>AI の抽出精度（正解ラベルとの一致）</h3>
+<table style="width:auto">
+  <thead><tr><th>項目</th><th>一致</th><th>備考</th></tr></thead>
+  <tbody>
+    <tr><td>通話の問い合わせ種別</td><td class="num">88 / 88</td><td>台本から作った88件（既存の音声10件は正解なし）</td></tr>
+    <tr><td>通話の感情</td><td class="num">63 / 88</td><td>ストーリーは「ネガティブ」で絞るので影響は小さい</td></tr>
+    <tr><td>PDF の属性（種類・部署・公開範囲・発行日・商品カテゴリ）</td><td class="num">11 / 11</td><td>5項目とも全文書で一致</td></tr>
+    <tr><td>通話の商品カテゴリ（商品マスタとの一致）</td><td class="num">55 / 88</td><td>会話で商品に触れない支払い・会員などの通話は空（25件）。ルームウェアを「ファッション小物」と判定した誤りが3件</td></tr>
+  </tbody>
+</table>
+<p class="foot">checkpoint の CSV（<code>data/checkpoint/call_analysis.csv</code>、<code>doc_attributes.csv</code>）と正解ラベルを比べた値。</p>
+
+<!-- ===================================================================== -->
+<h2 id="s7">7. Part 2 補足パート（時間が余った人向け）</h2>
+<p>本編のテーブルからは参照しない。作るテーブルには <code>SUP_</code> を付ける（SNS と広告の取り込み先だけ <code>RAW_</code>）。全部を実行すると約0.7クレジット（11/24 の東京での実績は約0.62）。</p>
+<table>
+  <thead><tr><th>節</th><th>使うデータ</th><th>使う AI 関数</th><th>見どころ</th></tr></thead>
+  <tbody>
+    <tr><td>A. SNS の分析</td><td>sns_logs.json → <code>RAW_SNS_MENTIONS</code>、<code>SUP_SNS_ANALYZED</code>、<code>SUP_SNS_PRODUCT_MATCH</code></td><td>AI_SENTIMENT、AI_CLASSIFY、AI_EXTRACT、AI_FILTER、AI_SIMILARITY</td><td>デスクライトの「ちらつき」投稿は、キーワードでは6件、AI_FILTER では8件見つかる。類似度の低い名寄せは人が確認する</td></tr>
+    <tr><td>B. 広告クリエイティブ</td><td>ad_creatives.csv・画像 → <code>RAW_AD_CREATIVES</code>、<code>SUP_AD_CREATIVE_ANALYSIS</code></td><td>AI_COMPLETE（画像）、AI_CLASSIFY（画像）、AI_EXTRACT</td><td>画像の印象・スタイル・訴求の種類を CTR・CVR と並べる。画像には <code>openai-gpt-5.4-mini</code> を使う</td></tr>
+    <tr><td>C. 通話の集約・絞り込み・翻訳</td><td>CALL_ANALYSIS</td><td>AI_AGG、AI_FILTER、AI_TRANSLATE</td><td>不具合28件の声を1つに要約。「返送料を当社負担と案内したか」は商品不具合の通話だけが該当</td></tr>
+    <tr><td>D. PDF の表の取り出し</td><td>店舗報告 PDF 6本 → <code>SUP_STORE_SALES</code></td><td>AI_EXTRACT（表：schema ＋ column_ordering）</td><td>6店舗×6か月＝36行。カテゴリの合計と合計列が一致。FACT_ORDERS の売上と月別に並べる</td></tr>
+    <tr><td>E. PDF の画像の取り出し</td><td>operation_manual_w_images.pdf → <code>EXTRACTED_IMAGES_STAGE</code></td><td>AI_PARSE_DOCUMENT（extract_images）＋ Python のストアドプロシージャ</td><td>マニュアルの画像は1枚</td></tr>
+    <tr><td>F. AI_EXTRACT で通話から取り出す</td><td>RAW_CALL_TRANSCRIPTS</td><td>AI_EXTRACT</td><td>本編 1-1 の AI_COMPLETE と同じことを、モデルやプロンプトを書かずに行う</td></tr>
+  </tbody>
+</table>
+
+<!-- ===================================================================== -->
+<h2 id="s8">8. 講師向けの注意点・既知の問題・未確定事項</h2>
+
+<h3>当日の環境</h3>
+<ul>
+  <li><b>AI 機能の有効化</b>：セルフサービスのトライアルアカウントでは、CoCo（Snowsight）・Cortex Agents・AI 関数が既定で無効（Snowflake Community KB）。イベント用に発行されたアカウントなら有効なこともある。当日と同じ種類のアカウントでドライランしておく</li>
+  <li><b>モデル</b>：<code>openai-gpt-5.4-mini</code> は 2026年8月のモデル廃止の対象外。ただし新しい OpenAI のモデルはアカウントによって使えないことがあり、11/25 の検証でも gpt-6-luna などは NULL を返した。当日のアカウントで Part 2 の 2-1 が動くかを確かめる</li>
+  <li><b>AI_COMPLETE はエラーにならず NULL を返すことがある</b>：2-1・2-2 の確認クエリは件数を見るだけなので、全件 NULL でも見落としやすい（確認クエリに NULL の表示を足す案は、checkpoint を使わない方針と合わせて保留中）</li>
+  <li><b>画像</b>：東京リージョンでは Claude 系のモデルに画像を渡すと空文字が返った（補足 B は <code>openai-gpt-5.4-mini</code> で動作）</li>
+  <li><b>トレースの時刻</b>：AI Observability のトレースは UTC で記録される。日本時間で絞ると0件になる</li>
+  <li><b>Workspace の作成</b>：参加者が Git から Workspace を作る手順（ブランチは <code>pri_20261216</code>。main には <code>_20261216</code> 版がない）は、setup にもノートブックにもない。スライド側にあるかを確認する</li>
+</ul>
+
+<h3>データとストーリーの食い違い（12/7 に注文データを直して解消）</h3>
+<div class="callout">
+  <ol style="margin:0;padding-left:1.3em">
+    <li><b>出荷停止のあとも不良ロットが売れていた</b> → 10/15〜11/24 の LEDデスクライトの注文59件を 10/1〜10/14 に移した（11月の値引きは外し、金額を計算し直し）。11/25 以降の14件は対策品 LOT-2611-C（返品なし）</li>
+    <li><b>注文データにロットが LOT-2609-B しかなかった</b> → 9月より前の注文を LOT-2606-A にした。Part 5 §5-7 のレポートで、3ロットを比べられる</li>
+  </ol>
+  <p style="margin:8px 0 0">LOT-2609-B は127件・153台・返品40件で、第2報の「約150台・約40件」と合う（返品は、10月の注文のうち通話とつながらないもので補った）。変えたのは LEDデスクライトの226行だけで、通話がつながる注文86件・音声・checkpoint の CSV・PDF は変えていない。その結果、11月の照明の返品率は約3%に戻り、ストーリーは「10月に急上昇し、出荷停止と対策品で11月は戻った。ただし B を買ったお客様からの通話は11月も増えている」になった。</p>
+</div>
+<div class="warn">
+  <b>古い orders.csv をロード済みの環境で setup を再実行するときの注意</b>：ファイルの中身が変わっているので、<code>COPY INTO</code> がスキップせずにもう一度ロードし、注文が重複するおそれがある。先に <code>TRUNCATE TABLE FACT_ORDERS;</code> を実行してから setup を実行する（TRUNCATE でロードの履歴も消える）。東京の検証環境は、この手順で 2,913件に入れ替えた。当日の参加者は新しいアカウントなので影響しない
+</div>
+
+<h3>その他の注意点</h3>
+<ul>
+  <li>照明だけでなく、トラベルも10月の返品率が14.3%（21件中3件）。件数が少ないための揺れだが、カテゴリ別・月別の質問では照明の上昇が目立たないことがある（9月まで／10月以降で比べると照明が最大）</li>
+  <li>補足 D の「EC の売上」には、FACT_ORDERS の <code>order_channel = 'store'</code>（実店舗、293件）も含まれている</li>
+  <li>KNOWLEDGE_CHUNKS の通話の本文は <code>'【要約】' || summary || …</code> なので、要約が NULL だと本文全体が NULL になる</li>
+  <li>通話のタイトルは文字起こしの揺れで「LEDレスクライト調光式」などにばらつく（Part 4 §4-4 で触れている）</li>
+</ul>
+
+<h3>未確定事項・残タスク</h3>
+<table>
+  <thead><tr><th>項目</th><th>状態</th></tr></thead>
+  <tbody>
+    <tr><td>当日と同じ種類のアカウントでのドライラン（AI 機能・モデル・所要時間）</td><td>未実施</td></tr>
+    <tr><td>パートごとの時間配分（実作業180分の内訳）</td><td>未確定</td></tr>
+    <tr><td>checkpoint：方針は「可能なら使わない」。<code>checkpoint_20261216.sql</code> は Part 1・2 の節だけだが、Part 3〜5 のノートブックの「うまくいかなかった場合」は Part 3〜5 の節を案内している</td><td>Tei さんと調整</td></tr>
+    <tr><td>リポジトリ直下の旧ファイル（<code>setup.sql</code> は <code>CREATE OR REPLACE DATABASE</code>、<code>cleanup.sql</code> は <code>DROP DATABASE</code>、旧 part1〜5）と、検討資料2本（data_architecture・usecase_and_data）の整理</td><td>準備完了後に実施</td></tr>
+    <tr><td><code>AGENTS.md</code> のプロジェクト構成が旧ファイルのまま（CoCo が会話のたびに読む。Part 3 の Semantic Studio の指示も同じファイル）</td><td>未判断</td></tr>
+    <tr><td>Part 2 まとめの「次のステップ」が Part 4 だけ（Part 3 が抜けている）</td><td>未判断</td></tr>
+    <tr><td>後片付け用の SQL（旧 <code>cleanup.sql</code> に相当するもの）</td><td>なし</td></tr>
+  </tbody>
+</table>
+
+<h3>AI クレジットと処理時間の実績</h3>
+<table style="width:auto">
+  <thead><tr><th>項目</th><th>実績</th><th>時点</th></tr></thead>
+  <tbody>
+    <tr><td>Part 1・2 の全件 AI 処理</td><td>1.63 クレジット（検証の再実行込み）</td><td>11/20（通話を音声に一本化する前。現行の構成では未計測）</td></tr>
+    <tr><td>Part 2 補足パート（全部）</td><td>約 0.62 クレジット</td><td>11/24、東京</td></tr>
+    <tr><td>AI_TRANSCRIBE 98件</td><td>約50秒</td><td>11/25、東京</td></tr>
+  </tbody>
+</table>
+
+<!-- ===================================================================== -->
+<h2 id="s9">9. 設計資料からの変更点</h2>
+<table>
+  <thead><tr><th>項目</th><th>設計資料（11/14〜11/25）</th><th>現行（12/7）</th></tr></thead>
+  <tbody>
+    <tr><td>パートの順番</td><td>Part 3 = Cortex Search、Part 4 = セマンティックビュー</td><td>Part 3 = セマンティックビュー、Part 4 = Cortex Search</td></tr>
+    <tr><td>セマンティックビューの作り方</td><td>Autopilot（画面操作）。検証は手書き版</td><td>Semantic Studio で CoCo と会話して作成。<code>AGENTS.md</code> で CoCo の質問を固定し、検証済みクエリ3本を貼り付ける</td></tr>
+    <tr><td>Cortex Search の作り方</td><td>SQL（<code>CREATE CORTEX SEARCH SERVICE</code>）</td><td>Snowsight の画面で作成し、プレイグラウンドで検索（SQL は参考として併記）</td></tr>
+    <tr><td>Agent のツール</td><td>3つ（社内ナレッジ、フィルタを固定したお客様向け FAQ、Analyst）</td><td>2つ（<code>CS_Quality_Analyst</code>、<code>Knowledge_Search</code>）。お客様向けと社内向けは属性と指示で使い分ける</td></tr>
+    <tr><td>UC1 ダッシュボード</td><td>Snowflake Dashboards を CoCo で作り、CoWork の artifact にして質問</td><td>CoCo の組み込みスキルで HTML レポートを作り、CoWork に公開して質問（Part 5 §5-7）</td></tr>
+    <tr><td>UC4 権限デモ</td><td>ロールによって使えるツールが変わる（未検証）</td><td>実施しない</td></tr>
+    <tr><td>通話データ</td><td>文字起こし済みの CSV（88件）＋音声10件</td><td>すべて音声（98件）。Part 1 で AI_TRANSCRIBE し、メタデータ JSON と結合</td></tr>
+    <tr><td>属性の取り出し</td><td>AI_EXTRACT</td><td>AI_COMPLETE の構造化出力（<code>enum</code> で選択肢を固定）。AI_EXTRACT は補足 D・F だけ</td></tr>
+    <tr><td>シーン4 の答え</td><td>解約リスク「高」4人（silver 2・gold 1・standard 1）</td><td>3人（silver 2・standard 1）</td></tr>
+    <tr><td>LEDデスクライトのロット（12/7）</td><td>lot_no は LOT-2609-B（9〜11月の全注文）だけ。出荷停止後も販売。照明の返品率は10月・11月とも高い</td><td>LOT-2606-A / LOT-2609-B / LOT-2611-C の3ロット。停止中の販売なし。照明の返品率は10月だけ高く（20.5%）、11月は戻る（3.1%）。B の購入者は111人 → 102人</td></tr>
+    <tr><td>Part 2 の 2-1（12/7）</td><td>問い合わせ種別ごとの件数だけを確認</td><td>種別ごとに1件、取り出した列（商品名・カテゴリ・感情・解約リスク・要約）とマスク済みの本文も確認するセルを追加</td></tr>
+  </tbody>
+</table>
+
+<p class="foot">作成: 2026-12-07（Shimada）。出典: リポジトリの <code>setup_20261216.sql</code>、<code>part1〜5_20261216.ipynb</code>、<code>data/</code>、<code>tools/</code>、検討資料2本。AI 機能とモデルの記述は Snowflake の公式ドキュメント（Models and regional availability for Cortex AI Functions、Cortex model deprecations for August 2026）と Community KB（Cortex features are disabled on Self service trial accounts）による。</p>
+
+</body>
+</html>
