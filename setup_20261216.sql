@@ -203,7 +203,7 @@ ALTER TABLE FACT_ORDERS ALTER
     COLUMN total_amount COMMENT '支払総額（円・税込）。売上の集計にはこの列を使う',
     COLUMN order_channel COMMENT '販売チャネル（web: Webサイト / app: スマホアプリ / store: 実店舗）',
     COLUMN order_status COMMENT '注文ステータス（completed: 完了 / returned: 返品 / cancelled: キャンセル）',
-    COLUMN lot_no COMMENT '商品の入荷ロット番号（例: LOT-2609-B）。記録のある注文のみ値が入り、それ以外は NULL';
+    COLUMN lot_no COMMENT '商品の入荷ロット番号。LEDデスクライト 調光式（PRD-LGT-0001）の注文だけに値が入る（LOT-2606-A: 9月より前の入荷分 / LOT-2609-B: 9月入荷分、10月14日に出荷停止 / LOT-2611-C: 対策品、11月25日から出荷）。それ以外の商品は NULL';
 
 SELECT '【Step 7】メタデータの付与が完了しました' AS status;
 
