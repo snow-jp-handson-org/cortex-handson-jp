@@ -9,7 +9,7 @@ Snowflake EC Analytics（12/16 ハンズオン）- 環境セットアップス�
 【処理内容】
 1. 環境設定（クロスリージョン推論の有効化、ウェアハウスの作成）
 2. データベースとスキーマの作成
-3. ステージの作成（データファイル用・抽出画像用）
+3. ステージの作成（データファイル用）
 4. GitHub 連携の設定（API 統合と Git リポジトリ）
 5. GitHub からデータファイルを取得
 6. 構造化データ（CSV）のロード
@@ -63,9 +63,6 @@ SELECT '【Step 2】データベースとスキーマの作成が完了しまし
 -- ============================================================================
 -- データファイル（CSV・JSON・PDF・音声・画像）を置くステージ
 CREATE STAGE IF NOT EXISTS DATA_STAGE DIRECTORY = (ENABLE = TRUE)
-  ENCRYPTION = (TYPE = 'SNOWFLAKE_SSE');
--- Part 2 補足パートで、PDF から取り出した画像を保存するステージ
-CREATE STAGE IF NOT EXISTS EXTRACTED_IMAGES_STAGE DIRECTORY = (ENABLE = TRUE)
   ENCRYPTION = (TYPE = 'SNOWFLAKE_SSE');
 
 SELECT '【Step 3】ステージの作成が完了しました' AS status;
@@ -228,7 +225,7 @@ SELECT '
 データベース: GLACIERSTYLE_DB
 スキーマ: EC_ANALYTICS_SCHEMA
 ウェアハウス: GLACIERSTYLE_WH
-ステージ: DATA_STAGE（データファイル格納済み）、EXTRACTED_IMAGES_STAGE
+ステージ: DATA_STAGE（データファイル格納済み）
 テーブル: DIM_PRODUCTS / DIM_CUSTOMERS / FACT_ORDERS（コメント付与済み）
 GitHub 連携: GIT_INTEGRATION_FOR_HANDSON
 Snowflake Intelligence: SNOWFLAKE_INTELLIGENCE_OBJECT_DEFAULT
