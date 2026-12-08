@@ -146,7 +146,7 @@
   <thead><tr><th>Step</th><th>内容</th><th>確認ポイント</th></tr></thead>
   <tbody>
     <tr><td>1〜2</td><td>クロスリージョン推論の有効化、ウェアハウス・データベース・スキーマの作成</td><td></td></tr>
-    <tr><td>3</td><td>ステージ <code>DATA_STAGE</code>（データ）・<code>EXTRACTED_IMAGES_STAGE</code>（補足 E の画像）</td><td></td></tr>
+    <tr><td>3</td><td>ステージ <code>DATA_STAGE</code>（データ）・<code>EXTRACTED_IMAGES_STAGE</code>（補足 D の画像）</td><td></td></tr>
     <tr><td>4〜5</td><td>API 統合 <code>GLACIERSTYLE_HANDSON_GIT</code> と Git リポジトリ <code>GIT_INTEGRATION_FOR_HANDSON</code> を作り、<code>COPY FILES</code> で必要なファイルだけをステージへ</td><td>ファイル数 130（CSV 4・JSON 2・PDF 11・音声 98・画像 15）</td></tr>
     <tr><td>6</td><td>ファイル形式 <code>HANDSON_CSV</code>・<code>HANDSON_JSON</code>、商品・顧客・注文の CSV をロード（<code>CREATE TABLE IF NOT EXISTS</code> ＋ <code>COPY INTO</code>）</td><td>商品 55・顧客 300・注文 2,913</td></tr>
     <tr><td>7</td><td>DIM / FACT の3テーブル・31列に、日本語のコメントを手書きで付ける（値の意味・結合キーまで書く）</td><td></td></tr>
@@ -194,7 +194,7 @@
     <tr><td>2026-11</td><td class="num">47</td><td class="num">19</td><td class="num">14</td><td class="num">30</td></tr>
   </tbody>
 </table>
-<p class="who">補足パート（A〜F）は7章。本編のテーブルからは参照しないので、飛ばしても Part 3 以降でエラーにならない。</p>
+<p class="who">補足パート（A〜D）は7章。本編のテーブルからは参照しないので、飛ばしても Part 3 以降でエラーにならない。</p>
 </div>
 
 <div class="part">
@@ -535,10 +535,10 @@
     <tr><td>音声</td><td class="mono">voice_logs/*.mp3</td><td class="num">98</td><td>合計約79分。88件は台本から macOS の say で生成、10件は既存の音声（日付を2026年11月に更新）</td></tr>
     <tr><td>音声</td><td class="mono">voice_logs/voice_logs_metadata.json</td><td class="num">98</td><td>通話ID・音声ファイル名・日時・通話秒数・担当者・顧客・注文・商品</td></tr>
     <tr><td>PDF</td><td class="mono">faq_document.pdf</td><td>45ページ</td><td>社外公開。返品・配送の案内（不良品は到着後14日以内・送料当社負担）</td></tr>
-    <tr><td>PDF</td><td class="mono">operation_manual_w_images.pdf</td><td>45ページ</td><td>社内限定。CS 部の手順（画像1枚を含む。補足 E で使う）</td></tr>
+    <tr><td>PDF</td><td class="mono">operation_manual_w_images.pdf</td><td>45ページ</td><td>社内限定。CS 部の手順（画像1枚を含む。補足 D で使う）</td></tr>
     <tr><td>PDF</td><td class="mono">documents/quality_report_202610.pdf, _202611.pdf</td><td>各1ページ</td><td>品質管理部。第1報（10/15）・第2報（11/20）。原因・対象ロット・暫定対応</td></tr>
     <tr><td>PDF</td><td class="mono">documents/cs_notice_202610.pdf</td><td>1ページ</td><td>CS 部の通達 CS-2026-1016。LOT-2609-B の特例対応（FAQ との差を作る文書）</td></tr>
-    <tr><td>PDF</td><td class="mono">documents/store_report_202606〜202611.pdf</td><td>6本・各1ページ</td><td>店舗運営部。店舗別・カテゴリ別の売上表と所感（補足 D で使う）</td></tr>
+    <tr><td>PDF</td><td class="mono">documents/store_report_202606〜202611.pdf</td><td>6本・各1ページ</td><td>店舗運営部。店舗別・カテゴリ別の売上表と所感（本編の <code>DOC_ATTRIBUTES</code>・検索用チャンクに使う）</td></tr>
     <tr><td>補足</td><td class="mono">sns_logs.json</td><td class="num">265</td><td>SNS 投稿（2026/10/15〜11/30）。LEDデスクライトの「ちらつき」の声を含む</td></tr>
     <tr><td>補足</td><td class="mono">ad_creatives.csv、ad_images/*.png</td><td class="num">15</td><td>広告のコピー・成果指標と画像</td></tr>
   </tbody>
@@ -571,16 +571,14 @@
 
 <!-- ===================================================================== -->
 <h2 id="s7">7. Part 2 補足パート（時間が余った人向け）</h2>
-<p>本編のテーブルからは参照しない。作るテーブルには <code>SUP_</code> を付ける（SNS と広告の取り込み先だけ <code>RAW_</code>）。全部を実行すると約0.7クレジット（11/24 の東京での実績は約0.62）。</p>
+<p>本編のテーブルからは参照しない。作るテーブルには <code>SUP_</code> を付ける（SNS と広告の取り込み先だけ <code>RAW_</code>）。全部（A〜D）を実行すると約0.6クレジットの見込み（D・F を削除する前の 11/24 の東京での実績は約0.62。削除後の実測は、使用量の反映後に更新する。12/8 に A〜D を東京で実行し、約2分でエラーなく完了）。</p>
 <table>
   <thead><tr><th>節</th><th>使うデータ</th><th>使う AI 関数</th><th>見どころ</th></tr></thead>
   <tbody>
     <tr><td>A. SNS の分析</td><td>sns_logs.json → <code>RAW_SNS_MENTIONS</code>、<code>SUP_SNS_ANALYZED</code>、<code>SUP_SNS_PRODUCT_MATCH</code></td><td>AI_SENTIMENT、AI_CLASSIFY、AI_EXTRACT、AI_FILTER、AI_SIMILARITY</td><td>デスクライトの「ちらつき」投稿は、キーワードでは6件、AI_FILTER では8件見つかる。類似度の低い名寄せは人が確認する</td></tr>
     <tr><td>B. 広告クリエイティブ</td><td>ad_creatives.csv・画像 → <code>RAW_AD_CREATIVES</code>、<code>SUP_AD_CREATIVE_ANALYSIS</code></td><td>AI_COMPLETE（画像）、AI_CLASSIFY（画像）、AI_EXTRACT</td><td>画像の印象・スタイル・訴求の種類を CTR・CVR と並べる。画像には <code>openai-gpt-5.4-mini</code> を使う</td></tr>
     <tr><td>C. 通話の集約・絞り込み・翻訳</td><td>CALL_ANALYSIS</td><td>AI_AGG、AI_FILTER、AI_TRANSLATE</td><td>不具合28件の声を1つに要約。「返送料を当社負担と案内したか」は商品不具合の通話だけが該当</td></tr>
-    <tr><td>D. PDF の表の取り出し</td><td>店舗報告 PDF 6本 → <code>SUP_STORE_SALES</code></td><td>AI_EXTRACT（表：schema ＋ column_ordering）</td><td>6店舗×6か月＝36行。カテゴリの合計と合計列が一致。FACT_ORDERS の売上と月別に並べる</td></tr>
-    <tr><td>E. PDF の画像の取り出し</td><td>operation_manual_w_images.pdf → <code>EXTRACTED_IMAGES_STAGE</code></td><td>AI_PARSE_DOCUMENT（extract_images）＋ Python のストアドプロシージャ</td><td>マニュアルの画像は1枚</td></tr>
-    <tr><td>F. AI_EXTRACT で通話から取り出す</td><td>RAW_CALL_TRANSCRIPTS</td><td>AI_EXTRACT</td><td>本編 1-1 の AI_COMPLETE と同じことを、モデルやプロンプトを書かずに行う</td></tr>
+    <tr><td>D. PDF の画像の取り出し</td><td>operation_manual_w_images.pdf → <code>EXTRACTED_IMAGES_STAGE</code></td><td>AI_PARSE_DOCUMENT（extract_images）＋ Python のストアドプロシージャ</td><td>マニュアルの画像は1枚</td></tr>
   </tbody>
 </table>
 
@@ -612,7 +610,6 @@
 <h3>その他の注意点</h3>
 <ul>
   <li>照明だけでなく、トラベルも10月の返品率が14.3%（21件中3件）。件数が少ないための揺れだが、カテゴリ別・月別の質問では照明の上昇が目立たないことがある（9月まで／10月以降で比べると照明が最大）</li>
-  <li>補足 D の「EC の売上」には、FACT_ORDERS の <code>order_channel = 'store'</code>（実店舗、293件）も含まれている</li>
   <li>KNOWLEDGE_CHUNKS の通話の本文は <code>'【要約】' || summary || …</code> なので、要約が NULL だと本文全体が NULL になる</li>
   <li>通話のタイトルは文字起こしの揺れで「LEDレスクライト調光式」などにばらつく（Part 4 §4-4 で触れている）</li>
 </ul>
@@ -636,7 +633,8 @@
   <thead><tr><th>項目</th><th>実績</th><th>時点</th></tr></thead>
   <tbody>
     <tr><td>Part 1・2 の全件 AI 処理</td><td>1.63 クレジット（検証の再実行込み）</td><td>11/20（通話を音声に一本化する前。現行の構成では未計測）</td></tr>
-    <tr><td>Part 2 補足パート（全部）</td><td>約 0.62 クレジット</td><td>11/24、東京</td></tr>
+    <tr><td>Part 2 補足パート（D・F 削除前）</td><td>約 0.62 クレジット</td><td>11/24、東京</td></tr>
+    <tr><td>Part 2 補足パート A〜D（現行）</td><td>未確定（約2分で完了。使用量の反映後に記入）</td><td>12/8、東京</td></tr>
     <tr><td>AI_TRANSCRIBE 98件</td><td>約50秒</td><td>11/25、東京</td></tr>
   </tbody>
 </table>
@@ -653,7 +651,7 @@
     <tr><td>UC1 ダッシュボード</td><td>Snowflake Dashboards を CoCo で作り、CoWork の artifact にして質問</td><td>CoCo の組み込みスキルで HTML レポートを作り、CoWork に公開して質問（Part 5 §5-7）</td></tr>
     <tr><td>UC4 権限デモ</td><td>ロールによって使えるツールが変わる（未検証）</td><td>実施しない</td></tr>
     <tr><td>通話データ</td><td>文字起こし済みの CSV（88件）＋音声10件</td><td>すべて音声（98件）。Part 1 で AI_TRANSCRIBE し、メタデータ JSON と結合</td></tr>
-    <tr><td>属性の取り出し</td><td>AI_EXTRACT</td><td>AI_COMPLETE の構造化出力（<code>enum</code> で選択肢を固定）。AI_EXTRACT は補足 D・F だけ</td></tr>
+    <tr><td>属性の取り出し</td><td>AI_EXTRACT</td><td>AI_COMPLETE の構造化出力（<code>enum</code> で選択肢を固定）。AI_EXTRACT は補足 A・B だけ</td></tr>
     <tr><td>シーン4 の答え</td><td>解約リスク「高」4人（silver 2・gold 1・standard 1）</td><td>3人（silver 2・standard 1）</td></tr>
     <tr><td>LEDデスクライトのロット（12/7）</td><td>lot_no は LOT-2609-B（9〜11月の全注文）だけ。出荷停止後も販売。照明の返品率は10月・11月とも高い</td><td>LOT-2606-A / LOT-2609-B / LOT-2611-C の3ロット。停止中の販売なし。照明の返品率は10月だけ高く（20.5%）、11月は戻る（3.1%）。B の購入者は111人 → 102人</td></tr>
     <tr><td>Part 2 の 2-1（12/7）</td><td>問い合わせ種別ごとの件数だけを確認</td><td>種別ごとに1件、取り出した列（商品名・カテゴリ・感情・解約リスク・要約）とマスク済みの本文も確認するセルを追加</td></tr>
