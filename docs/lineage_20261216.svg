@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1630" height="790" viewBox="0 0 1630 790">
+<defs>
+<marker id="arrowSolid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#5A626E"/></marker>
+<marker id="arrowDash" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#2F80C9"/></marker>
+</defs>
+<rect width="1630" height="790" fill="#FFFFFF"/>
+<text x="20" y="34" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="22" font-weight="700" fill="#1B1F24">データの流れと手順</text>
+<text x="20" y="56" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="13" fill="#5A626E">どんなデータがあり、どう加工され、どう活用されるか（左から右へ）</text>
+<rect x="20" y="64" width="230" height="648" rx="10" fill="#F7F8FA" stroke="#D5DAE1"/>
+<text x="135.0" y="90" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="14" font-weight="700" fill="#1B1F24" text-anchor="middle">元データ（ファイル）</text>
+<rect x="330" y="64" width="240" height="648" rx="10" fill="#F7F8FA" stroke="#D5DAE1"/>
+<text x="450.0" y="90" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="14" font-weight="700" fill="#1B1F24" text-anchor="middle">Bronze｜Part 1 取り込み</text>
+<rect x="650" y="64" width="270" height="648" rx="10" fill="#F7F8FA" stroke="#D5DAE1"/>
+<text x="785.0" y="90" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="14" font-weight="700" fill="#1B1F24" text-anchor="middle">Silver｜setup・Part 2 AI で加工</text>
+<rect x="1000" y="64" width="270" height="648" rx="10" fill="#F7F8FA" stroke="#D5DAE1"/>
+<text x="1135.0" y="90" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="14" font-weight="700" fill="#1B1F24" text-anchor="middle">Gold｜Part 2〜4 AI 用に整える</text>
+<rect x="1350" y="64" width="260" height="648" rx="10" fill="#F7F8FA" stroke="#D5DAE1"/>
+<text x="1480.0" y="90" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="14" font-weight="700" fill="#1B1F24" text-anchor="middle">活用｜Part 5</text>
+<path d="M 240 142 L 660 142" fill="none" stroke="#5A626E" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrowSolid)"/>
+<text x="450" y="135" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="11.5" fill="#5A626E" text-anchor="middle" paint-order="stroke" stroke="#FFFFFF" stroke-width="4">COPY INTO（setup）</text>
+<path d="M 240 202 L 660 202" fill="none" stroke="#5A626E" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrowSolid)"/>
+<path d="M 240 262 L 660 262" fill="none" stroke="#5A626E" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrowSolid)"/>
+<path d="M 240 357 L 340 357" fill="none" stroke="#5A626E" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrowSolid)"/>
+<path d="M 240 427 L 340 427" fill="none" stroke="#5A626E" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrowSolid)"/>
+<path d="M 240 597 L 340 597" fill="none" stroke="#5A626E" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrowSolid)"/>
+<path d="M 560 395 L 660 395" fill="none" stroke="#5A626E" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrowSolid)"/>
+<path d="M 560 597 L 660 597" fill="none" stroke="#5A626E" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrowSolid)"/>
+<path d="M 910 395 L 1010 395" fill="none" stroke="#5A626E" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrowSolid)"/>
+<text x="960" y="388" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="11.5" fill="#5A626E" text-anchor="middle" paint-order="stroke" stroke="#FFFFFF" stroke-width="4">要約＋本文</text>
+<path d="M 910 580 L 955 580 L 955 430 L 1010 430" fill="none" stroke="#5A626E" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrowSolid)"/>
+<text x="930" y="573" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="11.5" fill="#5A626E" text-anchor="middle" paint-order="stroke" stroke="#FFFFFF" stroke-width="4">属性</text>
+<path d="M 450 639 L 450 690 L 980 690 L 980 455 L 1010 455" fill="none" stroke="#5A626E" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrowSolid)"/>
+<text x="715" y="683" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="11.5" fill="#5A626E" text-anchor="middle" paint-order="stroke" stroke="#FFFFFF" stroke-width="4">ページ本文を分割</text>
+<path d="M 910 142 L 1010 142" fill="none" stroke="#2F80C9" stroke-width="1.6" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#arrowDash)"/>
+<path d="M 910 202 L 1010 202" fill="none" stroke="#2F80C9" stroke-width="1.6" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#arrowDash)"/>
+<path d="M 910 262 L 1010 262" fill="none" stroke="#2F80C9" stroke-width="1.6" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#arrowDash)"/>
+<path d="M 910 350 L 1040 350 L 1040 270" fill="none" stroke="#2F80C9" stroke-width="1.6" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#arrowDash)"/>
+<path d="M 1135 470 L 1135 540" fill="none" stroke="#2F80C9" stroke-width="1.6" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#arrowDash)"/>
+<text x="1143" y="509" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="11.5" fill="#2F80C9" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="4">検索対象</text>
+<path d="M 1260 150 L 1360 150" fill="none" stroke="#2F80C9" stroke-width="1.6" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#arrowDash)"/>
+<text x="1310" y="143" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="11.5" fill="#2F80C9" text-anchor="middle" paint-order="stroke" stroke="#FFFFFF" stroke-width="4">集計</text>
+<path d="M 1260 240 L 1360 240" fill="none" stroke="#2F80C9" stroke-width="1.6" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#arrowDash)"/>
+<text x="1310" y="233" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="11.5" fill="#2F80C9" text-anchor="middle" paint-order="stroke" stroke="#FFFFFF" stroke-width="4">データ</text>
+<path d="M 1260 262 L 1310 262 L 1310 425 L 1360 425" fill="none" stroke="#2F80C9" stroke-width="1.6" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#arrowDash)"/>
+<text x="1316" y="360" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="11.5" fill="#2F80C9" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="4">Analyst</text>
+<path d="M 1260 588 L 1330 588 L 1330 470 L 1360 470" fill="none" stroke="#2F80C9" stroke-width="1.6" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#arrowDash)"/>
+<text x="1336" y="535" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="11.5" fill="#2F80C9" text-anchor="start" paint-order="stroke" stroke="#FFFFFF" stroke-width="4">Search</text>
+<path d="M 1480 496 L 1480 560" fill="none" stroke="#2F80C9" stroke-width="1.6" stroke-dasharray="6 4" stroke-linejoin="round" marker-end="url(#arrowDash)"/>
+<rect x="30" y="117" width="210" height="50" rx="8" fill="#F2F4F7" stroke="#9AA4B2" stroke-width="1.5"/>
+<text x="135.0" y="138.5" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="14" font-weight="700" fill="#1B1F24" text-anchor="middle">顧客</text>
+<text x="135.0" y="155.5" font-family="'SFMono-Regular',Menlo,Consolas,monospace" font-size="12" fill="#1B1F24" text-anchor="middle">customers.csv</text>
+<rect x="30" y="177" width="210" height="50" rx="8" fill="#F2F4F7" stroke="#9AA4B2" stroke-width="1.5"/>
+<text x="135.0" y="198.5" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="14" font-weight="700" fill="#1B1F24" text-anchor="middle">商品</text>
+<text x="135.0" y="215.5" font-family="'SFMono-Regular',Menlo,Consolas,monospace" font-size="12" fill="#1B1F24" text-anchor="middle">products.csv</text>
+<rect x="30" y="237" width="210" height="50" rx="8" fill="#F2F4F7" stroke="#9AA4B2" stroke-width="1.5"/>
+<text x="135.0" y="258.5" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="14" font-weight="700" fill="#1B1F24" text-anchor="middle">注文</text>
+<text x="135.0" y="275.5" font-family="'SFMono-Regular',Menlo,Consolas,monospace" font-size="12" fill="#1B1F24" text-anchor="middle">orders.csv</text>
+<rect x="30" y="332" width="210" height="50" rx="8" fill="#F2F4F7" stroke="#9AA4B2" stroke-width="1.5"/>
+<text x="135.0" y="353.5" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="14" font-weight="700" fill="#1B1F24" text-anchor="middle">通話音声（98件）</text>
+<text x="135.0" y="370.5" font-family="'SFMono-Regular',Menlo,Consolas,monospace" font-size="12" fill="#1B1F24" text-anchor="middle">voice_logs/*.mp3</text>
+<rect x="30" y="402" width="210" height="50" rx="8" fill="#F2F4F7" stroke="#9AA4B2" stroke-width="1.5"/>
+<text x="135.0" y="423.5" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="14" font-weight="700" fill="#1B1F24" text-anchor="middle">通話メタデータ</text>
+<text x="135.0" y="440.5" font-family="'SFMono-Regular',Menlo,Consolas,monospace" font-size="12" fill="#1B1F24" text-anchor="middle">voice_logs_metadata.json</text>
+<rect x="30" y="562" width="210" height="70" rx="8" fill="#F2F4F7" stroke="#9AA4B2" stroke-width="1.5"/>
+<text x="135.0" y="585.5" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="14" font-weight="700" fill="#1B1F24" text-anchor="middle">社内外の文書（11本）</text>
+<text x="135.0" y="602.5" font-family="'SFMono-Regular',Menlo,Consolas,monospace" font-size="12" fill="#1B1F24" text-anchor="middle">*.pdf</text>
+<text x="135.0" y="618.5" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="11.5" fill="#3E4651" text-anchor="middle">FAQ・マニュアル・品質報告など</text>
+<rect x="340" y="340" width="220" height="110" rx="8" fill="#FFF0E5" stroke="#E39A62" stroke-width="1.5"/>
+<text x="450.0" y="367.5" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="14" font-weight="700" fill="#1B1F24" text-anchor="middle">通話の文字起こし</text>
+<text x="450.0" y="384.5" font-family="'SFMono-Regular',Menlo,Consolas,monospace" font-size="12" fill="#1B1F24" text-anchor="middle">RAW_CALL_TRANSCRIPTS</text>
+<text x="450.0" y="400.5" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="11.5" fill="#3E4651" text-anchor="middle">AI_TRANSCRIBE で音声を</text>
+<text x="450.0" y="416.5" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="11.5" fill="#3E4651" text-anchor="middle">文字に起こし、メタデータと</text>
+<text x="450.0" y="432.5" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="11.5" fill="#3E4651" text-anchor="middle">結合（98件）</text>
+<rect x="340" y="555" width="220" height="84" rx="8" fill="#FFF0E5" stroke="#E39A62" stroke-width="1.5"/>
+<text x="450.0" y="577.5" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="14" font-weight="700" fill="#1B1F24" text-anchor="middle">文書のページ本文</text>
+<text x="450.0" y="594.5" font-family="'SFMono-Regular',Menlo,Consolas,monospace" font-size="12" fill="#1B1F24" text-anchor="middle">RAW_DOCUMENTS</text>
+<text x="450.0" y="610.5" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="11.5" fill="#3E4651" text-anchor="middle">AI_PARSE_DOCUMENT で</text>
+<text x="450.0" y="626.5" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="11.5" fill="#3E4651" text-anchor="middle">1ページ1行に（99ページ）</text>
+<rect x="660" y="117" width="250" height="50" rx="8" fill="#EEF4FF" stroke="#7FA2E8" stroke-width="1.5"/>
+<text x="785.0" y="138.5" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="14" font-weight="700" fill="#1B1F24" text-anchor="middle">顧客マスタ（300件）</text>
+<text x="785.0" y="155.5" font-family="'SFMono-Regular',Menlo,Consolas,monospace" font-size="12" fill="#1B1F24" text-anchor="middle">DIM_CUSTOMERS</text>
+<rect x="660" y="177" width="250" height="50" rx="8" fill="#EEF4FF" stroke="#7FA2E8" stroke-width="1.5"/>
+<text x="785.0" y="198.5" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="14" font-weight="700" fill="#1B1F24" text-anchor="middle">商品マスタ（55件）</text>
+<text x="785.0" y="215.5" font-family="'SFMono-Regular',Menlo,Consolas,monospace" font-size="12" fill="#1B1F24" text-anchor="middle">DIM_PRODUCTS</text>
+<rect x="660" y="237" width="250" height="50" rx="8" fill="#EEF4FF" stroke="#7FA2E8" stroke-width="1.5"/>
+<text x="785.0" y="258.5" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="14" font-weight="700" fill="#1B1F24" text-anchor="middle">注文明細（2,913件）</text>
+<text x="785.0" y="275.5" font-family="'SFMono-Regular',Menlo,Consolas,monospace" font-size="12" fill="#1B1F24" text-anchor="middle">FACT_ORDERS</text>
+<rect x="660" y="335" width="250" height="120" rx="8" fill="#EEF4FF" stroke="#7FA2E8" stroke-width="1.5"/>
+<text x="785.0" y="367.5" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="14" font-weight="700" fill="#1B1F24" text-anchor="middle">通話分析（98件）</text>
+<text x="785.0" y="384.5" font-family="'SFMono-Regular',Menlo,Consolas,monospace" font-size="12" fill="#1B1F24" text-anchor="middle">CALL_ANALYSIS</text>
+<text x="785.0" y="400.5" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="11.5" fill="#3E4651" text-anchor="middle">AI_COMPLETE：問い合わせ種別・</text>
+<text x="785.0" y="416.5" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="11.5" fill="#3E4651" text-anchor="middle">商品・感情・解約リスク・要約</text>
+<text x="785.0" y="432.5" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="11.5" fill="#3E4651" text-anchor="middle">AI_REDACT：個人情報をマスク</text>
+<rect x="660" y="542" width="250" height="110" rx="8" fill="#EEF4FF" stroke="#7FA2E8" stroke-width="1.5"/>
+<text x="785.0" y="577.5" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="14" font-weight="700" fill="#1B1F24" text-anchor="middle">文書の属性（11件）</text>
+<text x="785.0" y="594.5" font-family="'SFMono-Regular',Menlo,Consolas,monospace" font-size="12" fill="#1B1F24" text-anchor="middle">DOC_ATTRIBUTES</text>
+<text x="785.0" y="610.5" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="11.5" fill="#3E4651" text-anchor="middle">AI_COMPLETE：種類・部署・</text>
+<text x="785.0" y="626.5" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="11.5" fill="#3E4651" text-anchor="middle">公開範囲・発行日・対象商品</text>
+<rect x="1010" y="117" width="250" height="153" rx="8" fill="#FFF7D6" stroke="#D9B93E" stroke-width="1.5"/>
+<text x="1135.0" y="158.0" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="14" font-weight="700" fill="#1B1F24" text-anchor="middle">セマンティックビュー</text>
+<text x="1135.0" y="175.0" font-family="'SFMono-Regular',Menlo,Consolas,monospace" font-size="12" fill="#1B1F24" text-anchor="middle">CS_QUALITY_SV</text>
+<text x="1135.0" y="191.0" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="11.5" fill="#3E4651" text-anchor="middle">Part 3｜Semantic Studio + CoCo</text>
+<text x="1135.0" y="207.0" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="11.5" fill="#3E4651" text-anchor="middle">テーブルのつながり・指標</text>
+<text x="1135.0" y="223.0" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="11.5" fill="#3E4651" text-anchor="middle">（返品率など）・同義語・</text>
+<text x="1135.0" y="239.0" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="11.5" fill="#3E4651" text-anchor="middle">検証済みクエリ</text>
+<rect x="1010" y="360" width="250" height="110" rx="8" fill="#FFF7D6" stroke="#D9B93E" stroke-width="1.5"/>
+<text x="1135.0" y="395.5" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="14" font-weight="700" fill="#1B1F24" text-anchor="middle">検索用チャンク（200件）</text>
+<text x="1135.0" y="412.5" font-family="'SFMono-Regular',Menlo,Consolas,monospace" font-size="12" fill="#1B1F24" text-anchor="middle">KNOWLEDGE_CHUNKS</text>
+<text x="1135.0" y="428.5" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="11.5" fill="#3E4651" text-anchor="middle">Part 2｜通話と文書を1つの表に</text>
+<text x="1135.0" y="444.5" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="11.5" fill="#3E4651" text-anchor="middle">絞り込み用の属性付き</text>
+<rect x="1010" y="540" width="250" height="96" rx="8" fill="#FFF7D6" stroke="#D9B93E" stroke-width="1.5"/>
+<text x="1135.0" y="568.5" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="14" font-weight="700" fill="#1B1F24" text-anchor="middle">検索サービス</text>
+<text x="1135.0" y="585.5" font-family="'SFMono-Regular',Menlo,Consolas,monospace" font-size="12" fill="#1B1F24" text-anchor="middle">KNOWLEDGE_SEARCH</text>
+<text x="1135.0" y="601.5" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="11.5" fill="#3E4651" text-anchor="middle">Part 4｜Cortex Search</text>
+<text x="1135.0" y="617.5" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="11.5" fill="#3E4651" text-anchor="middle">属性フィルタで絞り込み</text>
+<rect x="1360" y="110" width="240" height="84" rx="8" fill="#E7F6EC" stroke="#6DBB86" stroke-width="1.5"/>
+<text x="1480.0" y="132.5" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="14" font-weight="700" fill="#1B1F24" text-anchor="middle">品質レポート</text>
+<text x="1480.0" y="149.5" font-family="'SFMono-Regular',Menlo,Consolas,monospace" font-size="12" fill="#1B1F24" text-anchor="middle">quality_report.html</text>
+<text x="1480.0" y="165.5" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="11.5" fill="#3E4651" text-anchor="middle">5-7｜CoCo で作成し、</text>
+<text x="1480.0" y="181.5" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="11.5" fill="#3E4651" text-anchor="middle">CoWork の成果物に公開</text>
+<rect x="1360" y="226" width="240" height="100" rx="8" fill="#E7F6EC" stroke="#6DBB86" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="1480.0" y="256.5" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="14" font-weight="700" fill="#1B1F24" text-anchor="middle">品質ダッシュボード</text>
+<text x="1480.0" y="273.5" font-family="'SFMono-Regular',Menlo,Consolas,monospace" font-size="12" fill="#1B1F24" text-anchor="middle">quality_dashboard</text>
+<text x="1480.0" y="289.5" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="11.5" fill="#3E4651" text-anchor="middle">5-8（オプション）｜CoCo で</text>
+<text x="1480.0" y="305.5" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="11.5" fill="#3E4651" text-anchor="middle">App Runtime のアプリを作成</text>
+<rect x="1360" y="400" width="240" height="96" rx="8" fill="#E7F6EC" stroke="#6DBB86" stroke-width="1.5"/>
+<text x="1480.0" y="428.5" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="14" font-weight="700" fill="#1B1F24" text-anchor="middle">Cortex Agent</text>
+<text x="1480.0" y="445.5" font-family="'SFMono-Regular',Menlo,Consolas,monospace" font-size="12" fill="#1B1F24" text-anchor="middle">CS_QUALITY_AGENT</text>
+<text x="1480.0" y="461.5" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="11.5" fill="#3E4651" text-anchor="middle">5-1〜5-3｜数値は Analyst、</text>
+<text x="1480.0" y="477.5" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="11.5" fill="#3E4651" text-anchor="middle">文書は Search で回答</text>
+<rect x="1360" y="560" width="240" height="84" rx="8" fill="#E7F6EC" stroke="#6DBB86" stroke-width="1.5"/>
+<text x="1480.0" y="591.0" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="14" font-weight="700" fill="#1B1F24" text-anchor="middle">CoWork での会話</text>
+<text x="1480.0" y="607.0" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="11.5" fill="#3E4651" text-anchor="middle">5-4〜5-6｜質問し、Agent が</text>
+<text x="1480.0" y="623.0" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="11.5" fill="#3E4651" text-anchor="middle">作ったフィルタをトレースで確認</text>
+<line x1="24" y1="744" x2="64" y2="744" stroke="#5A626E" stroke-width="1.6" marker-end="url(#arrowSolid)"/>
+<text x="72" y="748" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="12" fill="#3E4651">データを作る処理（setup・Part 1・2）</text>
+<line x1="330" y1="744" x2="370" y2="744" stroke="#2F80C9" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrowDash)"/>
+<text x="378" y="748" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="12" fill="#3E4651">作ったデータを使う先（Part 3〜5）</text>
+<rect x="640" y="736" width="16" height="16" rx="3" fill="#F2F4F7" stroke="#9AA4B2"/>
+<text x="662" y="748" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="12" fill="#3E4651">元ファイル</text>
+<rect x="744" y="736" width="16" height="16" rx="3" fill="#FFF0E5" stroke="#E39A62"/>
+<text x="766" y="748" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="12" fill="#3E4651">Bronze</text>
+<rect x="860" y="736" width="16" height="16" rx="3" fill="#EEF4FF" stroke="#7FA2E8"/>
+<text x="882" y="748" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="12" fill="#3E4651">Silver</text>
+<rect x="976" y="736" width="16" height="16" rx="3" fill="#FFF7D6" stroke="#D9B93E"/>
+<text x="998" y="748" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="12" fill="#3E4651">Gold</text>
+<rect x="1068" y="736" width="16" height="16" rx="3" fill="#E7F6EC" stroke="#6DBB86"/>
+<text x="1090" y="748" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="12" fill="#3E4651">活用</text>
+<rect x="1136" y="736" width="16" height="16" rx="3" fill="#FFFFFF" stroke="#6DBB86" stroke-dasharray="4 3"/>
+<text x="1158" y="748" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="12" fill="#3E4651">オプション</text>
+<text x="24" y="774" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic',sans-serif" font-size="12" fill="#5A626E">表の名前は「概念名（太字）＋ 物理名（等幅）」。列名は省略しています。</text>
+</svg>
