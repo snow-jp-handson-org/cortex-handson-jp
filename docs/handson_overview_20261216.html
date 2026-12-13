@@ -576,7 +576,7 @@
   <thead><tr><th>節</th><th>使うデータ</th><th>使う AI 関数</th><th>見どころ</th></tr></thead>
   <tbody>
     <tr><td>A. SNS の分析</td><td>sns_logs.json → <code>RAW_SNS_MENTIONS</code>、<code>SUP_SNS_ANALYZED</code>、<code>SUP_SNS_PRODUCT_MATCH</code></td><td>AI_SENTIMENT、AI_CLASSIFY、AI_EXTRACT、AI_FILTER、AI_SIMILARITY</td><td>デスクライトの「ちらつき」投稿は、キーワードでは6件、AI_FILTER では8件見つかる。類似度の低い名寄せは人が確認する</td></tr>
-    <tr><td>B. 広告クリエイティブ</td><td>ad_creatives.csv・画像 → <code>RAW_AD_CREATIVES</code>、<code>SUP_AD_CREATIVE_ANALYSIS</code></td><td>AI_COMPLETE（画像）、AI_CLASSIFY（画像）、AI_EXTRACT</td><td>画像の印象・スタイル・訴求の種類を CTR・CVR と並べる。画像には <code>openai-gpt-5.4-mini</code> を使う</td></tr>
+    <tr><td>B. 広告クリエイティブ</td><td>ad_creatives.csv・画像 → <code>RAW_AD_CREATIVES</code>、<code>SUP_AD_CREATIVE_ANALYSIS</code></td><td>AI_COMPLETE（画像）、AI_CLASSIFY（画像・コピー）</td><td>画像の印象・スタイル・訴求の種類を CTR・CVR と並べる。訴求の種類は AI_CLASSIFY にラベルの説明を付けて分類する。画像には <code>openai-gpt-5.4-mini</code> を使う</td></tr>
     <tr><td>C. 通話の集約・絞り込み・翻訳</td><td>CALL_ANALYSIS</td><td>AI_AGG、AI_FILTER、AI_TRANSLATE</td><td>不具合28件の声を1つに要約。「返送料を当社負担と案内したか」は商品不具合の通話だけが該当</td></tr>
     <tr><td>D. 図の中身まで読む</td><td>operation_manual_w_images.pdf の6ページ目（組織図）→ <code>SUP_ORG_CHART</code></td><td>AI_PARSE_DOCUMENT（LAYOUT と AGENTIC）、<code>FL_FILTER_PAGES</code></td><td>LAYOUT では図が <code>![img-0.jpeg](img-0.jpeg)</code> の1行だけ。AGENTIC では図の種類（diagram）、要約、部門18・つながり17が取れ、「上位の部門／部門」の表にできる。品質管理部は商品本部、CS 部と物流・フルフィルメント部は EC事業本部の下。要約は英語で返る</td></tr>
     <tr><td>E. 通話の対応の振り分け</td><td>CALL_ANALYSIS → <code>SUP_CALL_DECISION</code></td><td>AI_COMPLETE（<code>snowflake-decision</code>）、AI_CLASSIFY</td><td>担当（choice）・緊急度（score）・乗り換え（noul）を1回で判定。担当は98件中96件が問い合わせ種別と一致。確信度0.4未満（18〜21件）を人の確認に回すと、自動の振り分けの誤りは2件。乗り換えの確率の上位3件は解約リスク「高」の3件（0.9 前後）。AI_CLASSIFY も同じ説明を付ければラベルは7件とも同じになり（説明なしでは7件すべて CS 部）、違いは確信度の有無。選択肢の説明が短いと、不具合の通話も CS 部に振り分けられる</td></tr>
@@ -654,11 +654,12 @@
     <tr><td>UC1 ダッシュボード</td><td>Snowflake Dashboards を CoCo で作り、CoWork の artifact にして質問</td><td>CoCo の組み込みスキルで HTML レポートを作り、CoWork に公開して質問（Part 5 §5-7）</td></tr>
     <tr><td>UC4 権限デモ</td><td>ロールによって使えるツールが変わる（未検証）</td><td>実施しない</td></tr>
     <tr><td>通話データ</td><td>文字起こし済みの CSV（88件）＋音声10件</td><td>すべて音声（98件）。Part 1 で AI_TRANSCRIBE し、メタデータ JSON と結合</td></tr>
-    <tr><td>属性の取り出し</td><td>AI_EXTRACT</td><td>AI_COMPLETE の構造化出力（<code>enum</code> で選択肢を固定）。AI_EXTRACT は補足 A・B だけ</td></tr>
+    <tr><td>属性の取り出し</td><td>AI_EXTRACT</td><td>AI_COMPLETE の構造化出力（<code>enum</code> で選択肢を固定）。AI_EXTRACT は補足 A だけ</td></tr>
     <tr><td>シーン4 の答え</td><td>解約リスク「高」4人（silver 2・gold 1・standard 1）</td><td>3人（silver 2・standard 1）</td></tr>
     <tr><td>LEDデスクライトのロット（12/7）</td><td>lot_no は LOT-2609-B（9〜11月の全注文）だけ。出荷停止後も販売。照明の返品率は10月・11月とも高い</td><td>LOT-2606-A / LOT-2609-B / LOT-2611-C の3ロット。停止中の販売なし。照明の返品率は10月だけ高く（20.5%）、11月は戻る（3.1%）。B の購入者は111人 → 102人</td></tr>
     <tr><td>Part 2 の 2-1（12/7）</td><td>問い合わせ種別ごとの件数だけを確認</td><td>種別ごとに1件、取り出した列（商品名・カテゴリ・感情・解約リスク・要約）とマスク済みの本文も確認するセルを追加</td></tr>
     <tr><td>Part 2 補足パート（12/8）</td><td>A〜F（D = PDF の表、E = PDF の画像の取り出し、F = AI_EXTRACT で通話から取り出す）</td><td>A〜E。旧 D・F は削除。画像の取り出し（ストアドプロシージャと <code>EXTRACTED_IMAGES_STAGE</code>）は、AGENTIC モードで組織図を読む D に置き換え。E に Snowflake Decision を追加</td></tr>
+    <tr><td>補足 B の訴求の種類（12/13）</td><td>AI_EXTRACT に「次から1つ」と書いて取り出す</td><td>AI_CLASSIFY で分類する（ラベルごとに <code>description</code>、<code>task_description</code> を付ける）。決めた選択肢から選ぶのは分類で、AI_EXTRACT は文中の情報を取り出すときに使うため</td></tr>
     <tr><td>Part 1 の 1-3（12/13）</td><td>なし（1-2 で「分析のアイデアを5つ」を聞くだけ）</td><td>CoCo とユースケースを考える節を追加。①このアカウントで試す例、②自社のアカウントでユースケースを考える依頼文、③ MOCK を作る依頼文（Plan モードで計画 → 承認 → 作成）</td></tr>
   </tbody>
 </table>

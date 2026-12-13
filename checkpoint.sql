@@ -1,8 +1,8 @@
 -- ============================================================================
--- チェックポイント（12/16 ハンズオン）
+-- チェックポイント
 -- ============================================================================
 -- ノートブックが途中で止まった場合や、AI 関数の結果をそろえたい場合に使います。
--- setup_20261216.sql の実行後なら、どのアカウントでも講師の準備なしで実行できます。
+-- setup.sql の実行後なら、どのアカウントでも講師の準備なしで実行できます。
 -- 対象のテーブルは作り直されます（CREATE OR REPLACE）。復元したいパートだけを実行してください。
 USE ROLE ACCOUNTADMIN;
 USE WAREHOUSE GLACIERSTYLE_WH;
@@ -11,7 +11,7 @@ USE SCHEMA GLACIERSTYLE_DB.EC_ANALYTICS_SCHEMA;
 -- 検証済みの結果（CSV）を GitHub からステージにコピー
 ALTER GIT REPOSITORY GIT_INTEGRATION_FOR_HANDSON FETCH;
 COPY FILES INTO @DATA_STAGE/checkpoint/
-  FROM @GIT_INTEGRATION_FOR_HANDSON/branches/pri_20261216/data/checkpoint/
+  FROM @GIT_INTEGRATION_FOR_HANDSON/branches/main/data/checkpoint/
   PATTERN = '.*[.]csv';
 
 -- 1行目をヘッダーとして読み飛ばすファイル形式
@@ -21,7 +21,7 @@ CREATE OR REPLACE FILE FORMAT HANDSON_CHECKPOINT_CSV
 -- ============================================================================
 -- Part 1 完了時点（Bronze 層: RAW_CALL_TRANSCRIPTS ・ RAW_DOCUMENTS）
 -- ============================================================================
--- DIM_* ・ FACT_ORDERS は setup_20261216.sql でロード・コメント付与済みのため復元しない
+-- DIM_* ・ FACT_ORDERS は setup.sql でロード・コメント付与済みのため復元しない
 -- AI 関数の結果は、検証済みの CSV から復元（AI 関数は実行しない）
 CREATE OR REPLACE TABLE RAW_CALL_TRANSCRIPTS AS
 SELECT $1::VARCHAR AS call_id, $2::TIMESTAMP_NTZ AS call_datetime, $3::VARCHAR AS customer_id,
@@ -252,9 +252,17 @@ tool_resources:
 $$;
 
 -- CoWork のエージェント一覧に表示する
--- （「already present」のエラーが出た場合は、追加済みなので問題ありません）
-ALTER SNOWFLAKE INTELLIGENCE SNOWFLAKE_INTELLIGENCE_OBJECT_DEFAULT
-  ADD AGENT GLACIERSTYLE_DB.EC_ANALYTICS_SCHEMA.CS_QUALITY_AGENT;
+-- （追加済みの場合はエラーになるため、そのときは何もしないで進む）
+EXECUTE IMMEDIATE $$
+BEGIN
+    ALTER SNOWFLAKE INTELLIGENCE SNOWFLAKE_INTELLIGENCE_OBJECT_DEFAULT
+        ADD AGENT GLACIERSTYLE_DB.EC_ANALYTICS_SCHEMA.CS_QUALITY_AGENT;
+    RETURN 'CoWork に CS_QUALITY_AGENT を追加しました';
+EXCEPTION
+    WHEN OTHER THEN
+        RETURN 'CoWork には CS_QUALITY_AGENT が追加済みです（スキップ）: ' || SQLERRM;
+END;
+$$;
 
 -- 作成した Agent（display_name とツールの設定を確認）
 SHOW AGENTS LIKE 'CS_QUALITY_AGENT';

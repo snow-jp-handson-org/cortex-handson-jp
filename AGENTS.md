@@ -3,7 +3,7 @@
 ## プロジェクト概要
 
 GlacierStyle（架空のECサイト）のデータを使った Snowflake Cortex AI ハンズオンコンテンツです。
-データの取り込みからAI分析、Cortex Search / Cortex Agent の構築までを5つのノートブックで段階的に体験します。
+データの取り込みからAI分析、Cortex Search / Cortex Agent の構築、HTML レポートの作成までを5つのノートブックで段階的に体験します。
 
 ## 言語に関する注意事項
 
@@ -24,13 +24,10 @@ GlacierStyle（架空のECサイト）のデータを使った Snowflake Cortex 
 ├── setup.sql                    # 環境セットアップ（DB/スキーマ/ステージ/Git連携/SiS/Intelligence）
 ├── part1_data_ingest.ipynb      # データ取り込み（CSV/JSON/PDF/音声）
 ├── part2_data_process.ipynb     # AI関数によるデータ加工・変換
-├── part3_add_metadata.ipynb     # メタデータ自動付与・セマンティックビュー作成
+├── part3_semantic_view.ipynb     # メタデータ自動付与・セマンティックビュー作成
 ├── part4_cortex_search.ipynb    # Cortex Search サービスの構築
-├── part5_cortex_agent.ipynb     # Cortex Agent の構築
-├── streamlit_app/               # Streamlit in Snowflake アプリ
-├── data/                        # データファイル
-├── images/                      # ハンズオン用画像
-└── .snowflake/cortex/skills/    # Cortex Code スキル
+├── part5_cortex_agent_html_app.ipynb     # Cortex Agent の構築
+└── data/                        # データファイル
 ```
 
 ## Snowflake環境

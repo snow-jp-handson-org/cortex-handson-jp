@@ -1,66 +1,97 @@
-
 /*
 ================================================================================
 Snowflake EC Analytics - クリーンアップ（後片付け）スクリプト
 ================================================================================
 
 【概要】
-setup.sql で作成した GlacierStyle EC分析環境を削除するためのスクリプトです。
-※本番/共有環境では誤実行に注意してください（データが完全に削除されます）。
+setup.sql と Part 1〜5（補足パートを含む）で作成したオブジェクトを削除します。
+データはすべて削除されます。ハンズオン用のアカウントでだけ実行してください。
 
-【setup.sql で作成される主なオブジェクト（参考）】
-- Warehouse: GLACIERSTYLE_WH
-- Database/Schema: GLACIERSTYLE_DB / EC_ANALYTICS_SCHEMA
-- Stage: GLACIERSTYLE_DB.EC_ANALYTICS_SCHEMA.DATA_STAGE
-- API Integration: git_api_integration（アカウントレベル）
-- Git Repository: GIT_INTEGRATION_FOR_HANDSON（アカウントレベル）
-- Streamlit: GLACIERSTYLE_ANALYTICS_APP（アカウントレベル）
-- Account Parameter: CORTEX_ENABLED_CROSS_REGION = 'ANY_REGION'
+【削除するもの】
+1. CoWork（SNOWFLAKE_INTELLIGENCE_OBJECT_DEFAULT）からの Agent の登録（Part 5）
+2. データベース GLACIERSTYLE_DB と、その中のすべてのオブジェクト
+   - テーブル: DIM_* / FACT_ORDERS / RAW_* / CALL_ANALYSIS / DOC_ATTRIBUTES / KNOWLEDGE_CHUNKS / SUP_*
+   - ステージ DATA_STAGE、ファイル形式 HANDSON_CSV・HANDSON_JSON など
+   - Git リポジトリ GIT_INTEGRATION_FOR_HANDSON（setup で作成）
+   - セマンティックビュー CS_QUALITY_SV（Part 3）、Cortex Search KNOWLEDGE_SEARCH（Part 4）
+   - Cortex Agent CS_QUALITY_AGENT（Part 5）
+3. ウェアハウス GLACIERSTYLE_WH
+4. （任意）API 統合 GLACIERSTYLE_HANDSON_GIT（アカウントに1つ。setup で作成）
+5. （任意）クロスリージョン推論の設定（setup で ANY_REGION に変更）
 
-【注意点】
-- DROP DATABASE は配下のスキーマ/テーブル/ステージ等もまとめて削除します。
-- API INTEGRATION / GIT REPOSITORY / STREAMLIT はアカウントレベルのため、
-  このファイルではデフォルトで削除していません（必要なら任意実行の箇所を有効化してください）。
+【SQL では削除されないもの】画面から削除してください
+- CoWork の成果物（Part 5 の HTML レポート「LED デスクライト 品質レポート」）:
+  Projects » Artifacts から、作成した本人が削除します
+- Workspaces のファイル（App Runtime のアプリのコードなど）: Workspaces から削除します
 
-【実行順の目安】
-1) （任意）Streamlit / Git連携（アカウントレベル）を削除
-2) Warehouse を削除
-3) Database を削除（中のデータ一式が消えます）
-4) （任意）Cortex cross-region parameter を無効化
+【残すもの】
+- CoWork のオブジェクト SNOWFLAKE_INTELLIGENCE_OBJECT_DEFAULT（アカウントに1つ。ほかの Agent でも使うため）
 
+【実行方法】
+このスクリプト全体を選択して実行してください。
+削除したデータベースは、データ保持期間（既定は1日）のあいだは UNDROP DATABASE GLACIERSTYLE_DB で戻せます。
 ================================================================================
 */
 
 -- ============================================================================
--- Step 1: 環境設定（権限）
+-- Step 1: 環境設定
 -- ============================================================================
 USE ROLE ACCOUNTADMIN;
 
--- ============================================================================
--- Step 2: （任意）setup.sql で作成したアカウントレベルのオブジェクトを削除
--- ============================================================================
--- Streamlit in Snowflake アプリ（setup.sql Step 6）
--- DROP STREAMLIT IF EXISTS GLACIERSTYLE_ANALYTICS_APP;
---
--- Gitリポジトリ統合（setup.sql Step 4）
--- DROP GIT REPOSITORY IF EXISTS GIT_INTEGRATION_FOR_HANDSON;
---
--- API統合（setup.sql Step 4）
--- DROP API INTEGRATION IF EXISTS git_api_integration;
 
 -- ============================================================================
--- Step 3: （任意）クロスリージョンコールのパラメータを無効化
+-- Step 2: CoWork から Agent の登録を外す（Part 5）
 -- ============================================================================
--- クロスリージョンコールのパラメータを無効化
--- ALTER ACCOUNT SET CORTEX_ENABLED_CROSS_REGION = 'DISABLED';
+-- Part 5 で追加していない場合はエラーになるため、そのときは何もしないで進む
+EXECUTE IMMEDIATE $$
+BEGIN
+    ALTER SNOWFLAKE INTELLIGENCE SNOWFLAKE_INTELLIGENCE_OBJECT_DEFAULT
+        DROP AGENT GLACIERSTYLE_DB.EC_ANALYTICS_SCHEMA.CS_QUALITY_AGENT;
+    RETURN '【Step 2】CoWork から CS_QUALITY_AGENT を外しました';
+EXCEPTION
+    WHEN OTHER THEN
+        RETURN '【Step 2】CoWork に CS_QUALITY_AGENT は登録されていませんでした（スキップ）';
+END;
+$$;
+
 
 -- ============================================================================
--- Step 4: Warehouse / Database の削除
+-- Step 3: データベースとウェアハウスの削除
 -- ============================================================================
--- ウェアハウスの削除
-DROP WAREHOUSE IF EXISTS GLACIERSTYLE_WH;
-
--- データベースの削除
--- ※GLACIERSTYLE_DB 配下（EC_ANALYTICS_SCHEMA、DATA_STAGE、テーブル等）が全て削除されます
+-- GLACIERSTYLE_DB の中のテーブル・ステージ・Git リポジトリ・セマンティックビュー・
+-- Cortex Search・Agent などがまとめて削除されます
 DROP DATABASE IF EXISTS GLACIERSTYLE_DB;
 
+DROP WAREHOUSE IF EXISTS GLACIERSTYLE_WH;
+
+SELECT '【Step 3】データベースとウェアハウスの削除が完了しました' AS status;
+
+
+-- ============================================================================
+-- Step 4: （任意）アカウント全体の設定を元に戻す
+-- ============================================================================
+-- ほかの用途で使っていない場合だけ、行頭の -- を外して実行してください
+
+-- GitHub 連携用の API 統合（setup の Step 4）
+-- DROP API INTEGRATION IF EXISTS GLACIERSTYLE_HANDSON_GIT;
+
+-- クロスリージョン推論の設定を解除し、アカウントの既定値に戻す（setup の Step 1）
+-- ALTER ACCOUNT UNSET CORTEX_ENABLED_CROSS_REGION;
+
+
+-- ============================================================================
+-- 完了メッセージ
+-- ============================================================================
+SELECT '
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+クリーンアップが完了しました
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+削除: GLACIERSTYLE_DB（中のオブジェクトすべて）、GLACIERSTYLE_WH
+CoWork: CS_QUALITY_AGENT の登録を解除
+
+【画面から削除するもの】
+- CoWork の成果物（HTML レポート）: Projects » Artifacts
+- Workspaces のファイル（App Runtime のアプリなど）
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+' AS "クリーンアップ完了";
