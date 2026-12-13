@@ -161,7 +161,7 @@
 <table>
   <thead><tr><th>節</th><th>内容</th><th>使う機能</th><th>答えの目安</th></tr></thead>
   <tbody>
-    <tr><td>1</td><td>CoCo に日本語で質問する（データの中身、結合キー、ステージのファイル、分析のアイデア、月別売上、返品率の高い商品）。setup で付けた列コメントを SQL で確認</td><td>Cortex Code（CoCo）</td><td>返品率の高い商品の先頭は LEDデスクライト 調光式（15.7%、293件中46件）。次がトラベルポーチ 3点セット（11.6%、43件中5件）</td></tr>
+    <tr><td>1</td><td>CoCo に日本語で質問する（データの中身、結合キー、ステージのファイル、分析のアイデア、月別売上、返品率の高い商品）。setup で付けた列コメントを SQL で確認。1-3 で、役割と条件を伝えてユースケースを検討し、データで確かめる（①）。②ユースケースの検討（トップダウン／ボトムアップ）と③ MOCK の作成（HTML レポート・Snowflake Dashboards・Streamlit・App Runtime）は、自社のアカウントで使う持ち帰り用の依頼文</td><td>Cortex Code（CoCo）</td><td>返品率の高い商品の先頭は LEDデスクライト 調光式（15.7%、293件中46件）。次がトラベルポーチ 3点セット（11.6%、43件中5件）。1-3 の①では、照明の返品率が10月だけ 20.5% と高いことまで見つかる見込み（CoCo での実行は未確認）</td></tr>
     <tr><td>2</td><td>通話音声1件で試したあと、98件（合計約79分）を文字起こしし、メタデータ JSON と結合</td><td><code>AI_TRANSCRIBE</code>、<code>DIRECTORY()</code>、JSON の読み込み</td><td><code>RAW_CALL_TRANSCRIPTS</code> 98件（検証環境で約50秒）</td></tr>
     <tr><td>3</td><td>品質報告書1本で試したあと、PDF 11本をページ単位でテーブルにする</td><td><code>AI_PARSE_DOCUMENT</code>（LAYOUT・page_split）、<code>FLATTEN</code></td><td><code>RAW_DOCUMENTS</code> 99ページ（FAQ 45・マニュアル 45・ほか各1）</td></tr>
     <tr><td>4</td><td>5テーブルの件数確認</td><td></td><td>55 / 300 / 2,913 / 98 / 99</td></tr>
@@ -659,6 +659,7 @@
     <tr><td>LEDデスクライトのロット（12/7）</td><td>lot_no は LOT-2609-B（9〜11月の全注文）だけ。出荷停止後も販売。照明の返品率は10月・11月とも高い</td><td>LOT-2606-A / LOT-2609-B / LOT-2611-C の3ロット。停止中の販売なし。照明の返品率は10月だけ高く（20.5%）、11月は戻る（3.1%）。B の購入者は111人 → 102人</td></tr>
     <tr><td>Part 2 の 2-1（12/7）</td><td>問い合わせ種別ごとの件数だけを確認</td><td>種別ごとに1件、取り出した列（商品名・カテゴリ・感情・解約リスク・要約）とマスク済みの本文も確認するセルを追加</td></tr>
     <tr><td>Part 2 補足パート（12/8）</td><td>A〜F（D = PDF の表、E = PDF の画像の取り出し、F = AI_EXTRACT で通話から取り出す）</td><td>A〜E。旧 D・F は削除。画像の取り出し（ストアドプロシージャと <code>EXTRACTED_IMAGES_STAGE</code>）は、AGENTIC モードで組織図を読む D に置き換え。E に Snowflake Decision を追加</td></tr>
+    <tr><td>Part 1 の 1-3（12/13）</td><td>なし（1-2 で「分析のアイデアを5つ」を聞くだけ）</td><td>CoCo とユースケースを考える節を追加。①このアカウントで試す例、②自社のアカウントでユースケースを考える依頼文、③ MOCK を作る依頼文（Plan モードで計画 → 承認 → 作成）</td></tr>
   </tbody>
 </table>
 
