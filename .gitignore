@@ -1,0 +1,9 @@
+.DS_Store
+
+# 講師用の資料・データ生成スクリプト（リポジトリでは公開しない）
+tools/
+docs/
+
+# ローカルのツールの作業ファイル
+.scai/
+.snowflake/cortex/plans/
