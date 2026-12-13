@@ -90,11 +90,14 @@ SELECT '【Step 4】GitHub 連携の設定が完了しました' AS status;
 -- ============================================================================
 -- Step 5: GitHub からデータファイルを取得
 -- ============================================================================
--- ハンズオンで使うファイルだけをステージにコピー
---   本編: customers / products / orders の CSV、PDF、通話音声（mp3）とそのメタデータ（JSON）
---   Part 2 補足: ad_creatives.csv、sns_logs.json、広告画像（png）
+-- ハンズオンで使うファイルだけをステージにコピー（フォルダの構成はリポジトリの data/ と同じ）
+--   csv/       : customers / products / orders（本編）、ad_creatives（Part 2 補足）
+--   json/      : sns_logs（Part 2 補足）
+--   documents/ : PDF（FAQ・運営マニュアル・品質報告・通達・店舗報告）
+--   voice_logs/: 通話音声（mp3）とそのメタデータ（voice_logs_metadata.json）
+--   ad_images/ : 広告画像（png、Part 2 補足）
 COPY FILES INTO @DATA_STAGE FROM @GIT_INTEGRATION_FOR_HANDSON/branches/main/data/
-  PATTERN = '(.*/)?((customers|products|orders|ad_creatives)[.]csv|sns_logs[.]json|[^/]+[.]pdf|voice_logs/[^/]+[.]mp3|voice_logs/voice_logs_metadata[.]json|ad_images/[^/]+[.]png)$';
+  PATTERN = '(.*/)?(csv/(customers|products|orders|ad_creatives)[.]csv|json/sns_logs[.]json|documents/[^/]+[.]pdf|voice_logs/[^/]+[.]mp3|voice_logs/voice_logs_metadata[.]json|ad_images/[^/]+[.]png)$';
 ALTER STAGE DATA_STAGE REFRESH;
 
 -- ステージ内のファイル数を確認（CSV 4、JSON 2、PDF 11、音声 98、画像 15）
@@ -138,11 +141,11 @@ CREATE TABLE IF NOT EXISTS FACT_ORDERS (
 );
 
 -- CSV の列名とテーブルの列名を対応させてロード（ロード済みのファイルはスキップ）
-COPY INTO DIM_PRODUCTS FROM @DATA_STAGE FILES = ('products.csv')
+COPY INTO DIM_PRODUCTS FROM @DATA_STAGE/csv/ FILES = ('products.csv')
     FILE_FORMAT = (FORMAT_NAME = HANDSON_CSV) MATCH_BY_COLUMN_NAME = CASE_INSENSITIVE;
-COPY INTO DIM_CUSTOMERS FROM @DATA_STAGE FILES = ('customers.csv')
+COPY INTO DIM_CUSTOMERS FROM @DATA_STAGE/csv/ FILES = ('customers.csv')
     FILE_FORMAT = (FORMAT_NAME = HANDSON_CSV) MATCH_BY_COLUMN_NAME = CASE_INSENSITIVE;
-COPY INTO FACT_ORDERS FROM @DATA_STAGE FILES = ('orders.csv')
+COPY INTO FACT_ORDERS FROM @DATA_STAGE/csv/ FILES = ('orders.csv')
     FILE_FORMAT = (FORMAT_NAME = HANDSON_CSV) MATCH_BY_COLUMN_NAME = CASE_INSENSITIVE;
 
 -- 件数を確認（商品 55、顧客 300、注文 2,913）
