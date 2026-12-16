@@ -27,6 +27,12 @@ GlacierStyle（架空のECサイト）のデータを使った Snowflake Cortex 
 ├── part3_semantic_view.ipynb     # メタデータ自動付与・セマンティックビュー作成
 ├── part4_cortex_search.ipynb    # Cortex Search サービスの構築
 ├── part5_cortex_agent_html_app.ipynb     # Cortex Agent の構築
+├── sql_scripts/                 # ノートブックが動作しない場合の代替 SQL（Part 1〜5）
+│   ├── part1_data_ingest.sql
+│   ├── part2_data_process.sql
+│   ├── part3_semantic_view.sql
+│   ├── part4_cortex_search.sql
+│   └── part5_cortex_agent.sql
 └── data/                        # データファイル
 ```
 
